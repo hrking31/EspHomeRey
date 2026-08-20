@@ -1,0 +1,40 @@
+esphome:
+  name: router-thread-c6
+
+esp32:
+  board: esp32-c6-devkitm-1
+  framework:
+    type: esp-idf
+
+network:
+  enable_ipv6: true
+
+openthread:
+  device_type: FTD
+  tlv: !secret thread_tlv
+  force_dataset: true
+
+sensor:
+  - platform: uptime
+    name: "Uptime Repetidor"
+    
+  - platform: internal_temperature
+    name: "Temperatura Interna C6"
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  platform: esphome
+  password: !secret ota_password
+
+text_sensor:
+  - platform: version
+    name: Version KeysProxy
+
+binary_sensor:
+  - platform: status
+    name: "Status KeysProxy"

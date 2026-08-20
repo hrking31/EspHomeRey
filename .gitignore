@@ -1,0 +1,10 @@
+# Notas privadas (no publicar)
+/PENDIENTES.md
+
+# Secretos de ESPHome: nunca subir
+secrets.yaml
+**/secrets.yaml
+
+# Carpetas de compilacion de ESPHome
+.esphome/
+**/.esphome/
