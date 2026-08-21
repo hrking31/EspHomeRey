@@ -160,7 +160,7 @@ text_sensor:
   # ===============================================
   - platform: homeassistant
     id: musica_titulo
-    entity_id: media_player.google_mi
+    entity_id: media_player.google_mi_2
     attribute: media_title
     on_value:
       - lvgl.label.update:
@@ -171,7 +171,7 @@ text_sensor:
 
   - platform: homeassistant
     id: musica_artista
-    entity_id: media_player.google_mi
+    entity_id: media_player.google_mi_2
     attribute: media_artist
     on_value:
       - lvgl.label.update:
@@ -181,7 +181,7 @@ text_sensor:
   # Estado del reproductor: cambia el icono entre play y pausa
   - platform: homeassistant
     id: musica_estado
-    entity_id: media_player.google_mi
+    entity_id: media_player.google_mi_2
     on_value:
       - lvgl.label.update:
           id: lbl_icono_play
@@ -458,7 +458,7 @@ sensor:
   # ===============================================
   - platform: homeassistant
     id: musica_volumen
-    entity_id: media_player.google_mi
+    entity_id: media_player.google_mi_2
     attribute: volume_level
     on_value:
       - lvgl.slider.update:
@@ -664,6 +664,7 @@ font:
         "\U000F04AD", # mdi-skip-next
         "\U000F04AE", # mdi-skip-previous
         "\U000F057E", # mdi-volume-high
+        "\U000F0CB8", # mdi-playlist-music
       ]
 
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
@@ -1716,13 +1717,42 @@ lvgl:
                   text_align: left
                   text_color: 0xFFFFFF
 
+        #============ PONER MUSICA (llama a un script de HA) ============
+        - button:
+            x: 20
+            y: 50
+            width: 440
+            height: 90
+            bg_color: 0xD81B60
+            bg_grad_color: 0xF06292
+            bg_grad_dir: VER
+            bg_opa: COVER
+            radius: 12
+            widgets:
+              - label:
+                  align: LEFT_MID
+                  x: 15
+                  text_font: light48
+                  text: "\U000F0CB8"
+                  text_color: 0xFFFFFF
+              - label:
+                  align: CENTER
+                  x: 25
+                  text: "MUSICA PRINCESAS"
+                  text_color: 0xFFFFFF
+            on_click:
+              - homeassistant.action:
+                  action: script.turn_on
+                  data:
+                    entity_id: script.musica_princesas
+
         #============ QUE SUENA AHORA ============
         - label:
             id: lbl_musica_titulo
             x: 20
-            y: 70
+            y: 152
             width: 440
-            height: 60
+            height: 45
             text: "Nada sonando"
             text_align: CENTER
             text_color: 0xFFFFFF
@@ -1731,7 +1761,7 @@ lvgl:
         - label:
             id: lbl_musica_artista
             x: 20
-            y: 135
+            y: 198
             width: 440
             text: ""
             text_align: CENTER
@@ -1741,9 +1771,9 @@ lvgl:
         #============ ANTERIOR ============
         - button:
             x: 40
-            y: 200
+            y: 235
             width: 110
-            height: 95
+            height: 90
             bg_color: 0x2E2E4A
             widgets:
               - label:
@@ -1755,14 +1785,14 @@ lvgl:
               - homeassistant.action:
                   action: media_player.media_previous_track
                   data:
-                    entity_id: media_player.google_mi
+                    entity_id: media_player.google_mi_2
 
         #============ PLAY / PAUSA ============
         - button:
             x: 185
-            y: 200
+            y: 235
             width: 110
-            height: 95
+            height: 90
             bg_color: 0x3D5AFE
             widgets:
               - label:
@@ -1775,14 +1805,14 @@ lvgl:
               - homeassistant.action:
                   action: media_player.media_play_pause
                   data:
-                    entity_id: media_player.google_mi
+                    entity_id: media_player.google_mi_2
 
         #============ SIGUIENTE ============
         - button:
             x: 330
-            y: 200
+            y: 235
             width: 110
-            height: 95
+            height: 90
             bg_color: 0x2E2E4A
             widgets:
               - label:
@@ -1794,12 +1824,12 @@ lvgl:
               - homeassistant.action:
                   action: media_player.media_next_track
                   data:
-                    entity_id: media_player.google_mi
+                    entity_id: media_player.google_mi_2
 
         #============ VOLUMEN ============
         - label:
             x: 30
-            y: 330
+            y: 345
             text_font: light48
             text: "\U000F057E"
             text_color: 0xFFFFFF
@@ -1807,7 +1837,7 @@ lvgl:
         - slider:
             id: slider_volumen
             x: 100
-            y: 340
+            y: 355
             width: 340
             height: 30
             min_value: 0
@@ -1817,7 +1847,7 @@ lvgl:
               - homeassistant.action:
                   action: media_player.volume_set
                   data:
-                    entity_id: media_player.google_mi
+                    entity_id: media_player.google_mi_2
                     volume_level: !lambda return x / 100.0;
 
         #================= BOTON MENU ====================
