@@ -188,7 +188,7 @@ binary_sensor:
   - platform: homeassistant
     id: fan_velocidad_1
     entity_id: fan.princesas_1
-    publish_initial_state: true
+    trigger_on_initial_state: true
     on_state:
       then:
         - if:
@@ -209,7 +209,7 @@ binary_sensor:
   - platform: homeassistant
     id: fan_velocidad_2
     entity_id: fan.princesas_2
-    publish_initial_state: true
+    trigger_on_initial_state: true
     on_state:
       then:
         - if:
@@ -230,7 +230,7 @@ binary_sensor:
   - platform: homeassistant
     id: fan_velocidad_3
     entity_id: fan.princesas_3
-    publish_initial_state: true
+    trigger_on_initial_state: true
     on_state:
       then:
         - if:
@@ -251,7 +251,7 @@ binary_sensor:
   - platform: homeassistant
     id: fan_velocidad_4
     entity_id: fan.princesas_4
-    publish_initial_state: true
+    trigger_on_initial_state: true
     on_state:
       then:
         - if:
@@ -271,7 +271,7 @@ binary_sensor:
   - platform: homeassistant
     id: pasillo_luz
     entity_id: light.luz_pasillo
-    publish_initial_state: true
+    trigger_on_initial_state: true
     on_state:
       then:
         - if:
@@ -292,7 +292,7 @@ binary_sensor:
   - platform: homeassistant
     id: bano_luz
     entity_id: light.luz_bano
-    publish_initial_state: true
+    trigger_on_initial_state: true
     on_state:
       then:
         - if:
@@ -313,7 +313,7 @@ binary_sensor:
   - platform: homeassistant
     id: juegos_luz
     entity_id: light.luz_juegos
-    publish_initial_state: true
+    trigger_on_initial_state: true
     on_state:
       then:
         - if:
@@ -347,7 +347,6 @@ time:
           - light.turn_on:
               id: back_light
               brightness: 100%
-          - light.turn_off: back_light
       - hours: 18
         minutes: 0
         seconds: 0
@@ -355,7 +354,6 @@ time:
           - light.turn_on:
               id: back_light
               brightness: 40%
-          - light.turn_off: back_light
 
 script:
   - id: time_update
@@ -536,7 +534,7 @@ font:
     size: 24
     bpp: 4
     extras:
-      - file: "fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
+      - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
         glyphs:
           [
             "\U000F004B",
@@ -561,7 +559,7 @@ font:
     size: 80
     bpp: 4
 
-  - file: "fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
+  - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light32
     size: 32
     bpp: 4
@@ -584,7 +582,7 @@ font:
         "\U000F05A9",
         "\U000F0210",
       ]
-  - file: "fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
+  - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light48
     size: 48
     bpp: 4
@@ -616,7 +614,7 @@ font:
         "\U000F18D6",
       ]
 
-  - file: "fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
+  - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light100
     size: 100
     bpp: 4
@@ -704,13 +702,22 @@ display:
 interval:
   - interval: 1s
     then:
-      - lambda: id(inactivity_timer) += 1;
+      # Solo cuenta mientras la pantalla esta despierta: si LVGL esta en pausa
+      # no tiene sentido recargar paginas que nadie ve.
       - if:
           condition:
-            lambda: return id(inactivity_timer) >= 40;
+            not:
+              lvgl.is_paused:
           then:
-            - lambda: lv_scr_load(id(page_luz).obj);
-            - lambda: id(inactivity_timer) = 0;
+            - lambda: id(inactivity_timer) += 1;
+            # Vuelve a la portada 5 s antes de que se apague la pantalla,
+            # para que al despertar siempre aparezca la pagina inicial.
+            - if:
+                condition:
+                  lambda: 'return id(inactivity_timer) >= (id(display_timeout).state - 5);'
+                then:
+                  - lambda: lv_scr_load(id(page_luz).obj);
+                  - lambda: id(inactivity_timer) = 0;
 
 # # ===============================================
 # # =============== LVGL ==========================
@@ -1385,8 +1392,8 @@ lvgl:
             bg_color: "0x98FF98"
             radius: 60
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "152, 255, 152"
@@ -1400,8 +1407,8 @@ lvgl:
             bg_color: "0xE6E6FA"
             radius: 60
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "230, 230, 250"
@@ -1415,8 +1422,8 @@ lvgl:
             bg_color: "0xFFEF80"
             radius: 60
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "255, 239, 128"
@@ -1430,8 +1437,8 @@ lvgl:
             bg_color: "0xFF69B4"
             radius: 60
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "255, 105, 180"
@@ -1445,8 +1452,8 @@ lvgl:
             bg_color: "0xFF1493"
             radius: 60
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "255, 20, 147"
@@ -1460,8 +1467,8 @@ lvgl:
             bg_color: "0x40E0D0"
             radius: 60
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "64, 224, 208"
@@ -1475,8 +1482,8 @@ lvgl:
             bg_color: "0xBA55D3"
             radius: 70
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "186, 85, 211"
@@ -1490,8 +1497,8 @@ lvgl:
             bg_color: "0xADD8E6"
             radius: 70
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "173, 216, 230"
@@ -1505,8 +1512,8 @@ lvgl:
             bg_color: "0xFF7F50"
             radius: 70
             on_click:
-              - homeassistant.service:
-                  service: input_text.set_value
+              - homeassistant.action:
+                  action: input_text.set_value
                   data:
                     entity_id: input_text.color_seleccionado
                     value: "255, 127, 80"
