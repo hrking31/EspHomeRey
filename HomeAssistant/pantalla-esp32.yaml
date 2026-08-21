@@ -155,6 +155,40 @@ text_sensor:
     ip_address:
       name: "IP Pantalla ESP32"
 
+  # ===============================================
+  # ============ MUSICA: QUE SUENA ================
+  # ===============================================
+  - platform: homeassistant
+    id: musica_titulo
+    entity_id: media_player.google_mi
+    attribute: media_title
+    on_value:
+      - lvgl.label.update:
+          id: lbl_musica_titulo
+          text: !lambda |-
+            if (x.empty()) return std::string("Nada sonando");
+            return x;
+
+  - platform: homeassistant
+    id: musica_artista
+    entity_id: media_player.google_mi
+    attribute: media_artist
+    on_value:
+      - lvgl.label.update:
+          id: lbl_musica_artista
+          text: !lambda return x;
+
+  # Estado del reproductor: cambia el icono entre play y pausa
+  - platform: homeassistant
+    id: musica_estado
+    entity_id: media_player.google_mi
+    on_value:
+      - lvgl.label.update:
+          id: lbl_icono_play
+          text: !lambda |-
+            if (x == "playing") return std::string("󰏤");
+            return std::string("󰐊");
+
 # ===============================================
 # =============== SENSOR BINARIO ================
 # ===============================================
@@ -420,6 +454,18 @@ sensor:
             args: ["x"]
 
   # ===============================================
+  # ============= MUSICA: VOLUMEN =================
+  # ===============================================
+  - platform: homeassistant
+    id: musica_volumen
+    entity_id: media_player.google_mi
+    attribute: volume_level
+    on_value:
+      - lvgl.slider.update:
+          id: slider_volumen
+          value: !lambda return x * 100;
+
+  # ===============================================
   # ======== LAMPARA PRINCESAS BRILLO =============
   # ===============================================
   - platform: homeassistant
@@ -612,6 +658,12 @@ font:
         "\U000F18DD",
         "\U000F0E17",
         "\U000F18D6",
+        "\U000F075A", # mdi-music
+        "\U000F040A", # mdi-play
+        "\U000F03E4", # mdi-pause
+        "\U000F04AD", # mdi-skip-next
+        "\U000F04AE", # mdi-skip-previous
+        "\U000F057E", # mdi-volume-high
       ]
 
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
@@ -1003,7 +1055,7 @@ lvgl:
               - lambda: |-
                   lv_scr_load(id(page_temperatura).obj);
 
-        ##################### HORARIO EMMA #####################
+        ##################### MUSICA #####################
         - button:
             x: 320
             y: 250
@@ -1013,10 +1065,10 @@ lvgl:
               - label:
                   align: CENTER
                   text_font: light48
-                  text: "\U000F0E17"
+                  text: "\U000F075A"
             on_click:
               - lambda: |-
-                  lv_scr_load(id(page_horario_emma).obj);
+                  lv_scr_load(id(page_musica).obj);
 
         #  ===============================================
         # # =========== PAGINA VENTILADOR  ===============
@@ -1647,11 +1699,11 @@ lvgl:
             on_click:
               - lambda: lv_scr_load(id(page_menu).obj);
 
-        #  ===============================================
-        # # ======= PAGINA HORARIO CLASES EMMA ===========
-        # # ==============================================
-    - id: page_horario_emma
-      bg_color: 0x00ffff
+    #  ===============================================
+    # # =============== PAGINA MUSICA ================
+    # # ==============================================
+    - id: page_musica
+      bg_color: 0x1C1C2E
       bg_opa: COVER
       widgets:
         - obj:
@@ -1659,82 +1711,116 @@ lvgl:
             styles: header_footer
             widgets:
               - label:
-                  text: "HORARIO CLASES EMMA"
+                  text: "MUSICA"
                   align: TOP_LEFT
                   text_align: left
                   text_color: 0xFFFFFF
 
-        ##################### LUNES #####################
+        #============ QUE SUENA AHORA ============
+        - label:
+            id: lbl_musica_titulo
+            x: 20
+            y: 70
+            width: 440
+            height: 60
+            text: "Nada sonando"
+            text_align: CENTER
+            text_color: 0xFFFFFF
+            long_mode: dot
+
+        - label:
+            id: lbl_musica_artista
+            x: 20
+            y: 135
+            width: 440
+            text: ""
+            text_align: CENTER
+            text_color: 0xA0A0C0
+            long_mode: dot
+
+        #============ ANTERIOR ============
         - button:
-            x: 30
-            y: 50
-            width: 120
-            height: 140
+            x: 40
+            y: 200
+            width: 110
+            height: 95
+            bg_color: 0x2E2E4A
             widgets:
               - label:
                   align: CENTER
-                  text: "LUNES"
+                  text_font: light48
+                  text: "\U000F04AE"
+                  text_color: 0xFFFFFF
             on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_lunes).obj);
+              - homeassistant.action:
+                  action: media_player.media_previous_track
+                  data:
+                    entity_id: media_player.google_mi
 
-        ##################### MARTES #####################
+        #============ PLAY / PAUSA ============
+        - button:
+            x: 185
+            y: 200
+            width: 110
+            height: 95
+            bg_color: 0x3D5AFE
+            widgets:
+              - label:
+                  id: lbl_icono_play
+                  align: CENTER
+                  text_font: light48
+                  text: "\U000F040A"
+                  text_color: 0xFFFFFF
+            on_click:
+              - homeassistant.action:
+                  action: media_player.media_play_pause
+                  data:
+                    entity_id: media_player.google_mi
+
+        #============ SIGUIENTE ============
         - button:
             x: 330
-            y: 50
-            width: 120
-            height: 140
+            y: 200
+            width: 110
+            height: 95
+            bg_color: 0x2E2E4A
             widgets:
               - label:
                   align: CENTER
-                  text: "MARTES"
+                  text_font: light48
+                  text: "\U000F04AD"
+                  text_color: 0xFFFFFF
             on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_martes).obj);
+              - homeassistant.action:
+                  action: media_player.media_next_track
+                  data:
+                    entity_id: media_player.google_mi
 
-        ##################### MIERCOLES #####################
-        - button:
-            x: 180
-            y: 180
-            width: 120
-            height: 140
-            widgets:
-              - label:
-                  align: CENTER
-                  text: "MIERCOLES"
-            on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_miercoles).obj);
-
-        ##################### JUEVES #####################
-        - button:
+        #============ VOLUMEN ============
+        - label:
             x: 30
-            y: 310
-            width: 120
-            height: 140
-            widgets:
-              - label:
-                  align: CENTER
-                  text: "JUEVES"
-            on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_jueves).obj);
+            y: 330
+            text_font: light48
+            text: "\U000F057E"
+            text_color: 0xFFFFFF
 
-        ##################### VIERNES #####################
-        - button:
-            x: 330
-            y: 310
-            width: 120
-            height: 140
-            widgets:
-              - label:
-                  align: CENTER
-                  text: "VIERNES"
-            on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_viernes).obj);
+        - slider:
+            id: slider_volumen
+            x: 100
+            y: 340
+            width: 340
+            height: 30
+            min_value: 0
+            max_value: 100
+            value: 0
+            on_release:
+              - homeassistant.action:
+                  action: media_player.volume_set
+                  data:
+                    entity_id: media_player.google_mi
+                    volume_level: !lambda return x / 100.0;
 
-        #================= BOTON MUNU ====================
+        #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
             width: 475
@@ -1752,183 +1838,3 @@ lvgl:
                   text: "\U000F0E6F"
             on_click:
               - lambda: lv_scr_load(id(page_menu).obj);
-
-        #  ===============================================
-        # # =============== PAGINA LUNES =================
-        # # ==============================================
-    - id: page_lunes
-      bg_color: 0x000000
-      bg_opa: COVER
-      widgets:
-        - obj:
-            align: TOP_MID
-            styles: header_footer
-            widgets:
-              - label:
-                  text: "LUNES"
-                  align: TOP_LEFT
-                  text_align: left
-                  text_color: 0xFFFFFF
-
-        #================= BOTON MUNU ====================
-        - button:
-            align: BOTTOM_MID
-            width: 475
-            height: 45
-            bg_color: 0x8A2BE2
-            bg_grad_color: 0xE6E6FA
-            bg_grad_dir: VER
-            bg_opa: COVER
-            border_opa: TRANSP
-            radius: 0
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F0E6F"
-            on_click:
-              - lambda: lv_scr_load(id(page_horario_emma).obj);
-
-    #  ===============================================
-    # # ============== PAGINA MARTES =================
-    # # ==============================================
-    - id: page_martes
-      bg_color: 0x000000
-      bg_opa: COVER
-      widgets:
-        - obj:
-            align: TOP_MID
-            styles: header_footer
-            widgets:
-              - label:
-                  text: "MARTES"
-                  align: TOP_LEFT
-                  text_align: left
-                  text_color: 0xFFFFFF
-
-        #================= BOTON MUNU ====================
-        - button:
-            align: BOTTOM_MID
-            width: 475
-            height: 45
-            bg_color: 0x8A2BE2
-            bg_grad_color: 0xE6E6FA
-            bg_grad_dir: VER
-            bg_opa: COVER
-            border_opa: TRANSP
-            radius: 0
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F0E6F"
-            on_click:
-              - lambda: lv_scr_load(id(page_horario_emma).obj);
-
-    #  ===============================================
-    # # ============= PAGINA MIERCOLES ===============
-    # # ==============================================
-    - id: page_miercoles
-      bg_color: 0x000000
-      bg_opa: COVER
-      widgets:
-        - obj:
-            align: TOP_MID
-            styles: header_footer
-            widgets:
-              - label:
-                  text: "MIERCOLES"
-                  align: TOP_LEFT
-                  text_align: left
-                  text_color: 0xFFFFFF
-
-        #================= BOTON MUNU ====================
-        - button:
-            align: BOTTOM_MID
-            width: 475
-            height: 45
-            bg_color: 0x8A2BE2
-            bg_grad_color: 0xE6E6FA
-            bg_grad_dir: VER
-            bg_opa: COVER
-            border_opa: TRANSP
-            radius: 0
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F0E6F"
-            on_click:
-              - lambda: lv_scr_load(id(page_horario_emma).obj);
-
-    #  ===============================================
-    # # ============== PAGINA JUEVES =================
-    # # ==============================================
-    - id: page_jueves
-      bg_color: 0x000000
-      bg_opa: COVER
-      widgets:
-        - obj:
-            align: TOP_MID
-            styles: header_footer
-            widgets:
-              - label:
-                  text: "JUEVES"
-                  align: TOP_LEFT
-                  text_align: left
-                  text_color: 0xFFFFFF
-
-          #================= BOTON MUNU ====================
-        - button:
-            align: BOTTOM_MID
-            width: 475
-            height: 45
-            bg_color: 0x8A2BE2
-            bg_grad_color: 0xE6E6FA
-            bg_grad_dir: VER
-            bg_opa: COVER
-            border_opa: TRANSP
-            radius: 0
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F0E6F"
-            on_click:
-              - lambda: lv_scr_load(id(page_horario_emma).obj);
-
-    #  ===============================================
-    # # ============= PAGINA VIERNES =================
-    # # ==============================================
-    - id: page_viernes
-      bg_color: 0x000000
-      bg_opa: COVER
-      widgets:
-        - obj:
-            align: TOP_MID
-            styles: header_footer
-            widgets:
-              - label:
-                  text: "VIERNES"
-                  align: TOP_LEFT
-                  text_align: left
-                  text_color: 0xFFFFFF
-
-        #================= BOTON MUNU ====================
-        - button:
-            align: BOTTOM_MID
-            width: 475
-            height: 45
-            bg_color: 0x8A2BE2
-            bg_grad_color: 0xE6E6FA
-            bg_grad_dir: VER
-            bg_opa: COVER
-            border_opa: TRANSP
-            radius: 0
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F0E6F"
-            on_click:
-              - lambda: lv_scr_load(id(page_horario_emma).obj);
