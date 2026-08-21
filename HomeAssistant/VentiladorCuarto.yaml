@@ -1,0 +1,142 @@
+esphome:
+  name: ventilador-cuarto
+
+esp8266:
+  board: d1_mini
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  min_auth_mode: WPA2
+
+  manual_ip:
+    static_ip: !secret ip_ventilador_cuarto
+    gateway: !secret gateway
+    subnet: !secret subnet
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Ventilador-Cuarto"
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  port: 80
+
+# ---- Comunicacion con el MCU del ventilador (TuyaMCU) ----
+# Cableado (330 ohm en serie en cada linea de datos):
+#   D1 (GPIO5) <--[330R]-- pad 15  (el MCU transmite por aqui)
+#   D2 (GPIO4) --[330R]--> pad 16  (el MCU escucha por aqui)
+#   3V3 <- pad 8 VCC   /   GND <- pad 9 GND
+# Serie por software: deja TX/RX libres para cargar y ver logs por USB
+uart:
+  id: uart_tuya
+  rx_pin: GPIO5     # pin D1  <-- pad 15 de la placa (salida del MCU)
+  tx_pin: GPIO4     # pin D2  --> pad 16 de la placa (entrada del MCU)
+  baud_rate: 9600
+
+tuya:
+  uart_id: uart_tuya
+
+# ////////////////////////////////////////////////////////////////////////
+
+text_sensor:
+  - platform: version
+    name: Ventilador Cuarto Version
+  - platform: wifi_info
+    ip_address:
+      name: "IP Ventilador Cuarto"
+
+sensor:
+  - platform: tuya
+    name: "Ventilador Cuarto Temporizador Restante"
+    sensor_datapoint: 7
+    unit_of_measurement: min
+    icon: "mdi:timer-sand"
+  - platform: uptime
+    name: "Ventilador Cuarto Uptime"
+    update_interval: 60s
+  - platform: wifi_signal
+    name: "Ventilador Cuarto WiFi"
+    update_interval: 60s
+
+binary_sensor:
+  - platform: status
+    name: "Ventilador Cuarto Status"
+
+button:
+  - platform: restart
+    name: "Ventilador Cuarto Restart"
+
+fan:
+  - platform: tuya
+    id: ventilador_cuarto
+    name: "Ventilador Cuarto"
+    switch_datapoint: 1
+
+
+select:
+  - platform: tuya
+    name: "Ventilador Cuarto Velocidad"
+    enum_datapoint: 3
+    optimistic: true
+    icon: "mdi:fan"
+    options:
+      0: "Baja"
+      1: "Media"
+      2: "Alta"
+
+  - platform: tuya
+    name: "Ventilador Cuarto Modo"
+    enum_datapoint: 2
+    optimistic: true
+    icon: "mdi:weather-windy"
+    options:
+      0: "Normal"
+      1: "Nocturno"
+      2: "Natural"
+
+  - platform: tuya
+    name: "Ventilador Cuarto Oscilacion"
+    enum_datapoint: 4
+    optimistic: true
+    icon: "mdi:arrow-oscillating"
+    options:
+      0: "Encendida"
+      1: "Apagada"
+
+  - platform: tuya
+    name: "Ventilador Cuarto Temporizador"
+    enum_datapoint: 6
+    optimistic: true
+    icon: "mdi:timer-outline"
+    options:
+      0: "Apagado"
+      1: "0.5 H"
+      2: "1 H"
+      3: "1.5 H"
+      4: "2 H"
+      5: "2.5 H"
+      6: "3 H"
+      7: "3.5 H"
+      8: "4 H"
+      9: "4.5 H"
+      10: "5 H"
+      11: "5.5 H"
+      12: "6 H"
+      13: "6.5 H"
+      14: "7 H"
+      15: "7.5 H"

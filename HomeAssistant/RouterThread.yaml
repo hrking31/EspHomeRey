@@ -33,8 +33,8 @@ ota:
 
 text_sensor:
   - platform: version
-    name: Version KeysProxy
+    name: Version Repetidor
 
 binary_sensor:
   - platform: status
-    name: "Status KeysProxy"
+    name: "Status Repetidor"
