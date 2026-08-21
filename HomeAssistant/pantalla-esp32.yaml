@@ -403,27 +403,6 @@ script:
 # ==================== SENSOR ===================
 # ===============================================
 sensor:
-  # ===============================================
-  # ============== SENAL WIFI =====================
-  # ===============================================
-  - platform: wifi_signal
-    id: senal_wifi
-    name: "Senal WiFi Pantalla"
-    update_interval: 60s
-    on_value:
-      - lvgl.bar.update:
-          id: bar_wifi
-          value: !lambda |-
-            int pct = (int)((x + 100.0f) * 100.0f / 70.0f);
-            if (pct < 0) pct = 0;
-            if (pct > 100) pct = 100;
-            return pct;
-      - lvgl.label.update:
-          id: lbl_wifi
-          text:
-            format: "WiFi %.0f dBm"
-            args: ["x"]
-
   #================================================
   #=================TEMPERATURA====================
   #================================================
@@ -431,9 +410,9 @@ sensor:
     entity_id: sensor.temperatura_01_temperature
     id: temperatura_01
     on_value:
-      - lvgl.indicator.update:
-          id: temperature_needle
-          value: !lambda return x;
+      # - lvgl.indicator.update:
+      #     id: temperature_needle
+      #     value: !lambda return x * 10;
       - lvgl.label.update:
           id: temperature_text
           text:
@@ -450,9 +429,6 @@ sensor:
     on_value:
       - lvgl.slider.update:
           id: dimmer_slider
-          value: !lambda return x;
-      - lvgl.arc.update:
-          id: arc_brillo
           value: !lambda return x;
 
 # ===============================================
@@ -471,10 +447,6 @@ light:
     id: internal_light
     on_turn_on:
       then:
-        - lvgl.led.update:
-            id: led_princesas
-            color: 0x00FF00
-            brightness: 100%
         - lvgl.widget.update:
             id: lv_button_1_icon
             text_color: 0x00FF00
@@ -487,10 +459,6 @@ light:
         #       checked: true
     on_turn_off:
       then:
-        - lvgl.led.update:
-            id: led_princesas
-            color: 0xFF0000
-            brightness: 40%
         - lvgl.widget.update:
             id: lv_button_1_icon
             text_color: 0xFF0000
@@ -963,9 +931,9 @@ lvgl:
         ##################### VENTILADOR #####################
         - button:
             x: 40
-            y: 45
+            y: 50
             width: 120
-            height: 125
+            height: 140
             widgets:
               - label:
                   align: CENTER
@@ -978,9 +946,9 @@ lvgl:
         ##################### LUCES #####################
         - button:
             x: 180
-            y: 45
+            y: 50
             width: 120
-            height: 125
+            height: 140
             widgets:
               - label:
                   align: CENTER
@@ -993,9 +961,9 @@ lvgl:
         ################ LAMPARA COLORES ##################
         - button:
             x: 320
-            y: 45
+            y: 50
             width: 120
-            height: 125
+            height: 140
             widgets:
               - label:
                   align: CENTER
@@ -1008,9 +976,9 @@ lvgl:
         ##################### HORA DYA #####################
         - button:
             x: 40
-            y: 175
+            y: 250
             width: 120
-            height: 125
+            height: 140
             widgets:
               - label:
                   align: CENTER
@@ -1023,9 +991,9 @@ lvgl:
         ##################### TEMPERATURA #####################
         - button:
             x: 180
-            y: 175
+            y: 250
             width: 120
-            height: 125
+            height: 140
             widgets:
               - label:
                   align: CENTER
@@ -1038,9 +1006,9 @@ lvgl:
         ##################### HORARIO EMMA #####################
         - button:
             x: 320
-            y: 175
+            y: 250
             width: 120
-            height: 125
+            height: 140
             widgets:
               - label:
                   align: CENTER
@@ -1049,20 +1017,6 @@ lvgl:
             on_click:
               - lambda: |-
                   lv_scr_load(id(page_horario_emma).obj);
-
-        ##################### WIDGETS #####################
-        - button:
-            x: 40
-            y: 305
-            width: 120
-            height: 125
-            widgets:
-              - label:
-                  align: CENTER
-                  text: "WIDGETS"
-            on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_widgets).obj);
 
         #  ===============================================
         # # =========== PAGINA VENTILADOR  ===============
@@ -1661,44 +1615,18 @@ lvgl:
                   text_align: left
                   text_color: 0xFFFFFF
 
-        - meter:
-            id: temp_meter
-            align: CENTER
-            y: -10
-            width: 330
-            height: 330
-            bg_opa: TRANSP
-            border_width: 0
-            scales:
-              - range_from: 0
-                range_to: 50
-                angle_range: 240
-                rotation: 150
-                ticks:
-                  count: 26
-                  width: 2
-                  length: 10
-                  color: 0x555555
-                  major:
-                    stride: 5
-                    width: 4
-                    length: 16
-                    color: 0x000000
-                    label_gap: 12
-                indicators:
-                  - line:
-                      id: temperature_needle
-                      width: 5
-                      color: 0xFF0000
-                      r_mod: -14
-
         - label:
             id: temperature_text
-            text: "--°C"
+            text: "Temperatura: --°C"
             align: CENTER
-            y: 95
-            text_font: roboto24
+            # y: 100
+            text_font: roboto80
             text_color: 0x000000
+
+        - label:
+            text: "TEMPERATURA DEL CUARTO"
+            align: CENTER
+            y: 100
 
         #================= BOTON MUNU ====================
         - button:
@@ -2004,137 +1932,3 @@ lvgl:
                   text: "\U000F0E6F"
             on_click:
               - lambda: lv_scr_load(id(page_horario_emma).obj);
-
-    #  ===============================================
-    # # ============== PAGINA WIDGETS ================
-    # # ==============================================
-    - id: page_widgets
-      bg_color: 0xF5F5F5
-      bg_opa: COVER
-      widgets:
-        - obj:
-            align: TOP_MID
-            styles: header_footer
-            widgets:
-              - label:
-                  text: "WIDGETS"
-                  align: TOP_LEFT
-                  text_align: left
-                  text_color: 0xFFFFFF
-
-        #========== ARCO: brillo de la lampara ==========
-        - arc:
-            id: arc_brillo
-            x: 25
-            y: 60
-            width: 150
-            height: 150
-            min_value: 3
-            max_value: 255
-            value: 3
-            arc_width: 14
-            indicator:
-              arc_color: 0xFFB300
-              arc_width: 14
-            on_release:
-              - homeassistant.action:
-                  action: light.turn_on
-                  data:
-                    entity_id: light.lampara_pricesas
-                    brightness: !lambda return int(x);
-        - label:
-            x: 25
-            y: 215
-            width: 150
-            text: "Brillo lampara"
-            text_align: CENTER
-            text_color: 0x000000
-
-        #========== LED: estado luz princesas ==========
-        - led:
-            id: led_princesas
-            x: 225
-            y: 95
-            width: 45
-            height: 45
-            color: 0xFF0000
-            brightness: 40%
-        - label:
-            x: 195
-            y: 150
-            width: 105
-            text: "Luz princesas"
-            text_align: CENTER
-            text_color: 0x000000
-
-        #========== SPINNER: indicador de actividad ==========
-        - spinner:
-            x: 330
-            y: 85
-            width: 70
-            height: 70
-            spin_time: 2s
-            arc_length: 70deg
-        - label:
-            x: 320
-            y: 160
-            width: 90
-            text: "Spinner"
-            text_align: CENTER
-            text_color: 0x000000
-
-        #========== BARRA: senal WiFi ==========
-        - bar:
-            id: bar_wifi
-            x: 40
-            y: 265
-            width: 260
-            height: 22
-            min_value: 0
-            max_value: 100
-            value: 0
-            indicator:
-              bg_color: 0x2E7D32
-        - label:
-            id: lbl_wifi
-            x: 40
-            y: 292
-            width: 260
-            text: "WiFi -- dBm"
-            text_color: 0x000000
-
-        #========== CODIGO QR: acceso al panel web ==========
-        - qrcode:
-            id: qr_web
-            x: 330
-            y: 250
-            size: 90
-            light_color: 0xFFFFFF
-            dark_color: 0x000000
-            text: !secret ip_pantalla-esp32
-        - label:
-            x: 320
-            y: 345
-            width: 110
-            text: "Panel web"
-            text_align: CENTER
-            text_color: 0x000000
-
-        #================= BOTON MENU ====================
-        - button:
-            align: BOTTOM_MID
-            width: 475
-            height: 45
-            bg_color: 0x8A2BE2
-            bg_grad_color: 0xE6E6FA
-            bg_grad_dir: VER
-            bg_opa: COVER
-            border_opa: TRANSP
-            radius: 0
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "󰹯"
-            on_click:
-              - lambda: lv_scr_load(id(page_menu).obj);
