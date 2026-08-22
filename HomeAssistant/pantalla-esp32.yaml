@@ -756,6 +756,8 @@ font:
     id: roboto24
     size: 24
     bpp: 4
+    glyphsets:
+      - GF_Latin_Core
     extras:
       - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
         glyphs:
@@ -781,11 +783,15 @@ font:
     id: roboto80
     size: 80
     bpp: 4
+    glyphsets:
+      - GF_Latin_Core
 
   - file: "gfonts://Roboto"
     id: roboto16
     size: 16
     bpp: 4
+    glyphsets:
+      - GF_Latin_Core
 
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light32
