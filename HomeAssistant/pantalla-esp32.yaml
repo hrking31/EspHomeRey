@@ -777,6 +777,7 @@ font:
         "\U000F058E", # mdi-humidity
         "\U000F05A9",
         "\U000F0210",
+        "\U000F0CB8", # mdi-playlist-music
       ]
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light48
@@ -2024,26 +2025,6 @@ lvgl:
                     entity_id: media_player.google_mi_2
                     volume_level: !lambda return x / 100.0;
 
-        #============ PARAR LA MUSICA ============
-        - button:
-            x: 20
-            y: 390
-            width: 440
-            height: 40
-            bg_color: 0xB71C1C
-            bg_opa: COVER
-            radius: 8
-            widgets:
-              - label:
-                  align: CENTER
-                  text: "PARAR"
-                  text_color: 0xFFFFFF
-            on_click:
-              - homeassistant.action:
-                  action: media_player.media_stop
-                  data:
-                    entity_id: media_player.google_mi_2
-
         #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
@@ -2061,6 +2042,11 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
+              # Salir del reproductor detiene la musica
+              - homeassistant.action:
+                  action: media_player.media_stop
+                  data:
+                    entity_id: media_player.google_mi_2
               - lambda: lv_scr_load(id(page_menu).obj);
 
     #  ===============================================
@@ -2313,9 +2299,9 @@ lvgl:
                   text_color: 0xFFFFFF
             on_click:
               - homeassistant.action:
-                  action: input_number.decrement
+                  action: script.turn_on
                   data:
-                    entity_id: input_number.pagina_canciones
+                    entity_id: script.pagina_canciones_anterior
 
         - button:
             x: 150
@@ -2352,6 +2338,6 @@ lvgl:
                   text_color: 0xFFFFFF
             on_click:
               - homeassistant.action:
-                  action: input_number.increment
+                  action: script.turn_on
                   data:
-                    entity_id: input_number.pagina_canciones
+                    entity_id: script.pagina_canciones_siguiente
