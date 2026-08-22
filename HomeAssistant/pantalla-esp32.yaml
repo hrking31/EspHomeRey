@@ -324,6 +324,38 @@ text_sensor:
           else:
             - lvgl.widget.show: btn_cancion_8
 
+  - platform: homeassistant
+    id: cancion_9
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_9
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_9
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_9
+          else:
+            - lvgl.widget.show: btn_cancion_9
+
+  - platform: homeassistant
+    id: cancion_10
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_10
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_10
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_10
+          else:
+            - lvgl.widget.show: btn_cancion_10
+
   # Indicador de pagina ("1 / 3") de la vista de canciones
   - platform: homeassistant
     id: paginas_canciones
@@ -2072,7 +2104,7 @@ lvgl:
             x: 20
             y: 50
             width: 210
-            height: 65
+            height: 68
             hidden: true
             bg_color: 0xC2185B
             bg_opa: COVER
@@ -2099,7 +2131,7 @@ lvgl:
             x: 250
             y: 50
             width: 210
-            height: 65
+            height: 68
             hidden: true
             bg_color: 0x00838F
             bg_opa: COVER
@@ -2124,9 +2156,9 @@ lvgl:
         - button:
             id: btn_cancion_3
             x: 20
-            y: 125
+            y: 126
             width: 210
-            height: 65
+            height: 68
             hidden: true
             bg_color: 0x6A1B9A
             bg_opa: COVER
@@ -2151,9 +2183,9 @@ lvgl:
         - button:
             id: btn_cancion_4
             x: 250
-            y: 125
+            y: 126
             width: 210
-            height: 65
+            height: 68
             hidden: true
             bg_color: 0x2E7D32
             bg_opa: COVER
@@ -2178,9 +2210,9 @@ lvgl:
         - button:
             id: btn_cancion_5
             x: 20
-            y: 200
+            y: 202
             width: 210
-            height: 65
+            height: 68
             hidden: true
             bg_color: 0xE65100
             bg_opa: COVER
@@ -2205,9 +2237,9 @@ lvgl:
         - button:
             id: btn_cancion_6
             x: 250
-            y: 200
+            y: 202
             width: 210
-            height: 65
+            height: 68
             hidden: true
             bg_color: 0x283593
             bg_opa: COVER
@@ -2232,9 +2264,9 @@ lvgl:
         - button:
             id: btn_cancion_7
             x: 20
-            y: 275
+            y: 278
             width: 210
-            height: 65
+            height: 68
             hidden: true
             bg_color: 0xAD1457
             bg_opa: COVER
@@ -2259,9 +2291,9 @@ lvgl:
         - button:
             id: btn_cancion_8
             x: 250
-            y: 275
+            y: 278
             width: 210
-            height: 65
+            height: 68
             hidden: true
             bg_color: 0x00695C
             bg_opa: COVER
@@ -2281,6 +2313,60 @@ lvgl:
                   action: script.reproducir_cancion_princesas
                   data:
                     indice: "8"
+
+        #============ CANCION 9 ============
+        - button:
+            id: btn_cancion_9
+            x: 20
+            y: 354
+            width: 210
+            height: 68
+            hidden: true
+            bg_color: 0x4527A0
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_9
+                  align: CENTER
+                  text_font: roboto16
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "9"
+
+        #============ CANCION 10 ============
+        - button:
+            id: btn_cancion_10
+            x: 250
+            y: 354
+            width: 210
+            height: 68
+            hidden: true
+            bg_color: 0x00695C
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_10
+                  align: CENTER
+                  text_font: roboto16
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "10"
 
         #========== BARRA INFERIOR: pasar pagina y volver ==========
         - button:
