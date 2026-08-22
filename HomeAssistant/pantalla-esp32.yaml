@@ -189,6 +189,141 @@ text_sensor:
             if (x == "playing") return std::string("󰏤");
             return std::string("󰐊");
 
+  # ===============================================
+  # ===== CANCIONES: nombres desde la carpeta =====
+  # ===============================================
+  # Los nombres salen de /media/Musica Princesas a traves del sensor
+  # folder de Home Assistant. Si se anade o quita un mp3, los botones
+  # cambian solos: no hay ningun titulo escrito dentro del firmware.
+
+  - platform: homeassistant
+    id: cancion_1
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_1
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_1
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_1
+          else:
+            - lvgl.widget.show: btn_cancion_1
+
+  - platform: homeassistant
+    id: cancion_2
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_2
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_2
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_2
+          else:
+            - lvgl.widget.show: btn_cancion_2
+
+  - platform: homeassistant
+    id: cancion_3
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_3
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_3
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_3
+          else:
+            - lvgl.widget.show: btn_cancion_3
+
+  - platform: homeassistant
+    id: cancion_4
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_4
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_4
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_4
+          else:
+            - lvgl.widget.show: btn_cancion_4
+
+  - platform: homeassistant
+    id: cancion_5
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_5
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_5
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_5
+          else:
+            - lvgl.widget.show: btn_cancion_5
+
+  - platform: homeassistant
+    id: cancion_6
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_6
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_6
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_6
+          else:
+            - lvgl.widget.show: btn_cancion_6
+
+  - platform: homeassistant
+    id: cancion_7
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_7
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_7
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_7
+          else:
+            - lvgl.widget.show: btn_cancion_7
+
+  - platform: homeassistant
+    id: cancion_8
+    entity_id: sensor.canciones_princesas
+    attribute: nombre_8
+    on_value:
+      - lvgl.label.update:
+          id: lbl_cancion_8
+          text: !lambda return x;
+      - if:
+          condition:
+            lambda: return x.empty();
+          then:
+            - lvgl.widget.hide: btn_cancion_8
+          else:
+            - lvgl.widget.show: btn_cancion_8
+
 # ===============================================
 # =============== SENSOR BINARIO ================
 # ===============================================
@@ -1721,7 +1856,7 @@ lvgl:
         - button:
             x: 20
             y: 50
-            width: 440
+            width: 215
             height: 90
             bg_color: 0xD81B60
             bg_grad_color: 0xF06292
@@ -1738,13 +1873,32 @@ lvgl:
               - label:
                   align: CENTER
                   x: 25
-                  text: "MUSICA PRINCESAS"
+                  text: "PONER TODO"
                   text_color: 0xFFFFFF
             on_click:
               - homeassistant.action:
                   action: script.turn_on
                   data:
                     entity_id: script.musica_princesas
+
+        #============ ELEGIR CANCION ============
+        - button:
+            x: 245
+            y: 50
+            width: 215
+            height: 90
+            bg_color: 0x00897B
+            bg_grad_color: 0x4DB6AC
+            bg_grad_dir: VER
+            bg_opa: COVER
+            radius: 12
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "ELEGIR CANCION"
+                  text_color: 0xFFFFFF
+            on_click:
+              - lambda: lv_scr_load(id(page_canciones).obj);
 
         #============ QUE SUENA AHORA ============
         - label:
@@ -1868,3 +2022,247 @@ lvgl:
                   text: "\U000F0E6F"
             on_click:
               - lambda: lv_scr_load(id(page_menu).obj);
+
+    #  ===============================================
+    # # ============= PAGINA CANCIONES ===============
+    # # ==============================================
+    - id: page_canciones
+      bg_color: 0x1C1C2E
+      bg_opa: COVER
+      widgets:
+        - obj:
+            align: TOP_MID
+            styles: header_footer
+            widgets:
+              - label:
+                  text: "ELEGIR CANCION"
+                  align: TOP_LEFT
+                  text_align: left
+                  text_color: 0xFFFFFF
+
+        #============ CANCION 1 ============
+        - button:
+            id: btn_cancion_1
+            x: 20
+            y: 50
+            width: 210
+            height: 85
+            hidden: true
+            bg_color: 0xC2185B
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_1
+                  align: CENTER
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "1"
+
+        #============ CANCION 2 ============
+        - button:
+            id: btn_cancion_2
+            x: 250
+            y: 50
+            width: 210
+            height: 85
+            hidden: true
+            bg_color: 0x00838F
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_2
+                  align: CENTER
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "2"
+
+        #============ CANCION 3 ============
+        - button:
+            id: btn_cancion_3
+            x: 20
+            y: 145
+            width: 210
+            height: 85
+            hidden: true
+            bg_color: 0x6A1B9A
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_3
+                  align: CENTER
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "3"
+
+        #============ CANCION 4 ============
+        - button:
+            id: btn_cancion_4
+            x: 250
+            y: 145
+            width: 210
+            height: 85
+            hidden: true
+            bg_color: 0x2E7D32
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_4
+                  align: CENTER
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "4"
+
+        #============ CANCION 5 ============
+        - button:
+            id: btn_cancion_5
+            x: 20
+            y: 240
+            width: 210
+            height: 85
+            hidden: true
+            bg_color: 0xE65100
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_5
+                  align: CENTER
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "5"
+
+        #============ CANCION 6 ============
+        - button:
+            id: btn_cancion_6
+            x: 250
+            y: 240
+            width: 210
+            height: 85
+            hidden: true
+            bg_color: 0x283593
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_6
+                  align: CENTER
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "6"
+
+        #============ CANCION 7 ============
+        - button:
+            id: btn_cancion_7
+            x: 20
+            y: 335
+            width: 210
+            height: 85
+            hidden: true
+            bg_color: 0xAD1457
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_7
+                  align: CENTER
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "7"
+
+        #============ CANCION 8 ============
+        - button:
+            id: btn_cancion_8
+            x: 250
+            y: 335
+            width: 210
+            height: 85
+            hidden: true
+            bg_color: 0x00695C
+            bg_opa: COVER
+            radius: 10
+            widgets:
+              - label:
+                  id: lbl_cancion_8
+                  align: CENTER
+                  width: 190
+                  text: ""
+                  text_align: CENTER
+                  text_color: 0xFFFFFF
+                  long_mode: dot
+            on_click:
+              - homeassistant.action:
+                  action: script.reproducir_cancion_princesas
+                  data:
+                    indice: "8"
+
+        #================= BOTON VOLVER ====================
+        - button:
+            align: BOTTOM_MID
+            width: 475
+            height: 45
+            bg_color: 0x8A2BE2
+            bg_grad_color: 0xE6E6FA
+            bg_grad_dir: VER
+            bg_opa: COVER
+            border_opa: TRANSP
+            radius: 0
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "VOLVER"
+                  text_color: 0xFFFFFF
+            on_click:
+              - lambda: lv_scr_load(id(page_musica).obj);
