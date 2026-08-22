@@ -324,6 +324,16 @@ text_sensor:
           else:
             - lvgl.widget.show: btn_cancion_8
 
+  # Indicador de pagina ("1 / 3") de la vista de canciones
+  - platform: homeassistant
+    id: paginas_canciones
+    entity_id: sensor.canciones_princesas
+    attribute: indicador
+    on_value:
+      - lvgl.label.update:
+          id: lbl_pagina
+          text: !lambda return x;
+
 # ===============================================
 # =============== SENSOR BINARIO ================
 # ===============================================
@@ -740,6 +750,11 @@ font:
     size: 80
     bpp: 4
 
+  - file: "gfonts://Roboto"
+    id: roboto16
+    size: 16
+    bpp: 4
+
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light32
     size: 32
@@ -800,6 +815,9 @@ font:
         "\U000F04AE", # mdi-skip-previous
         "\U000F057E", # mdi-volume-high
         "\U000F0CB8", # mdi-playlist-music
+        "\U000F0731", # mdi-arrow-left-bold
+        "\U000F0734", # mdi-arrow-right-bold
+        "\U000F04DB", # mdi-stop
       ]
 
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
@@ -1857,7 +1875,7 @@ lvgl:
             x: 20
             y: 50
             width: 215
-            height: 90
+            height: 65
             bg_color: 0xD81B60
             bg_grad_color: 0xF06292
             bg_grad_dir: VER
@@ -1866,13 +1884,14 @@ lvgl:
             widgets:
               - label:
                   align: LEFT_MID
-                  x: 15
-                  text_font: light48
+                  x: 10
+                  text_font: light32
                   text: "\U000F0CB8"
                   text_color: 0xFFFFFF
               - label:
                   align: CENTER
                   x: 25
+                  text_font: roboto16
                   text: "PONER TODO"
                   text_color: 0xFFFFFF
             on_click:
@@ -1886,7 +1905,7 @@ lvgl:
             x: 245
             y: 50
             width: 215
-            height: 90
+            height: 65
             bg_color: 0x00897B
             bg_grad_color: 0x4DB6AC
             bg_grad_dir: VER
@@ -1895,6 +1914,7 @@ lvgl:
             widgets:
               - label:
                   align: CENTER
+                  text_font: roboto16
                   text: "ELEGIR CANCION"
                   text_color: 0xFFFFFF
             on_click:
@@ -1904,7 +1924,7 @@ lvgl:
         - label:
             id: lbl_musica_titulo
             x: 20
-            y: 152
+            y: 128
             width: 440
             height: 45
             text: "Nada sonando"
@@ -1915,7 +1935,7 @@ lvgl:
         - label:
             id: lbl_musica_artista
             x: 20
-            y: 198
+            y: 174
             width: 440
             text: ""
             text_align: CENTER
@@ -2004,6 +2024,26 @@ lvgl:
                     entity_id: media_player.google_mi_2
                     volume_level: !lambda return x / 100.0;
 
+        #============ PARAR LA MUSICA ============
+        - button:
+            x: 20
+            y: 390
+            width: 440
+            height: 40
+            bg_color: 0xB71C1C
+            bg_opa: COVER
+            radius: 8
+            widgets:
+              - label:
+                  align: CENTER
+                  text: "PARAR"
+                  text_color: 0xFFFFFF
+            on_click:
+              - homeassistant.action:
+                  action: media_player.media_stop
+                  data:
+                    entity_id: media_player.google_mi_2
+
         #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
@@ -2046,7 +2086,7 @@ lvgl:
             x: 20
             y: 50
             width: 210
-            height: 85
+            height: 65
             hidden: true
             bg_color: 0xC2185B
             bg_opa: COVER
@@ -2055,6 +2095,7 @@ lvgl:
               - label:
                   id: lbl_cancion_1
                   align: CENTER
+                  text_font: roboto16
                   width: 190
                   text: ""
                   text_align: CENTER
@@ -2072,7 +2113,7 @@ lvgl:
             x: 250
             y: 50
             width: 210
-            height: 85
+            height: 65
             hidden: true
             bg_color: 0x00838F
             bg_opa: COVER
@@ -2081,6 +2122,7 @@ lvgl:
               - label:
                   id: lbl_cancion_2
                   align: CENTER
+                  text_font: roboto16
                   width: 190
                   text: ""
                   text_align: CENTER
@@ -2096,9 +2138,9 @@ lvgl:
         - button:
             id: btn_cancion_3
             x: 20
-            y: 145
+            y: 125
             width: 210
-            height: 85
+            height: 65
             hidden: true
             bg_color: 0x6A1B9A
             bg_opa: COVER
@@ -2107,6 +2149,7 @@ lvgl:
               - label:
                   id: lbl_cancion_3
                   align: CENTER
+                  text_font: roboto16
                   width: 190
                   text: ""
                   text_align: CENTER
@@ -2122,9 +2165,9 @@ lvgl:
         - button:
             id: btn_cancion_4
             x: 250
-            y: 145
+            y: 125
             width: 210
-            height: 85
+            height: 65
             hidden: true
             bg_color: 0x2E7D32
             bg_opa: COVER
@@ -2133,6 +2176,7 @@ lvgl:
               - label:
                   id: lbl_cancion_4
                   align: CENTER
+                  text_font: roboto16
                   width: 190
                   text: ""
                   text_align: CENTER
@@ -2148,9 +2192,9 @@ lvgl:
         - button:
             id: btn_cancion_5
             x: 20
-            y: 240
+            y: 200
             width: 210
-            height: 85
+            height: 65
             hidden: true
             bg_color: 0xE65100
             bg_opa: COVER
@@ -2159,6 +2203,7 @@ lvgl:
               - label:
                   id: lbl_cancion_5
                   align: CENTER
+                  text_font: roboto16
                   width: 190
                   text: ""
                   text_align: CENTER
@@ -2174,9 +2219,9 @@ lvgl:
         - button:
             id: btn_cancion_6
             x: 250
-            y: 240
+            y: 200
             width: 210
-            height: 85
+            height: 65
             hidden: true
             bg_color: 0x283593
             bg_opa: COVER
@@ -2185,6 +2230,7 @@ lvgl:
               - label:
                   id: lbl_cancion_6
                   align: CENTER
+                  text_font: roboto16
                   width: 190
                   text: ""
                   text_align: CENTER
@@ -2200,9 +2246,9 @@ lvgl:
         - button:
             id: btn_cancion_7
             x: 20
-            y: 335
+            y: 275
             width: 210
-            height: 85
+            height: 65
             hidden: true
             bg_color: 0xAD1457
             bg_opa: COVER
@@ -2211,6 +2257,7 @@ lvgl:
               - label:
                   id: lbl_cancion_7
                   align: CENTER
+                  text_font: roboto16
                   width: 190
                   text: ""
                   text_align: CENTER
@@ -2226,9 +2273,9 @@ lvgl:
         - button:
             id: btn_cancion_8
             x: 250
-            y: 335
+            y: 275
             width: 210
-            height: 85
+            height: 65
             hidden: true
             bg_color: 0x00695C
             bg_opa: COVER
@@ -2237,6 +2284,7 @@ lvgl:
               - label:
                   id: lbl_cancion_8
                   align: CENTER
+                  text_font: roboto16
                   width: 190
                   text: ""
                   text_align: CENTER
@@ -2248,21 +2296,62 @@ lvgl:
                   data:
                     indice: "8"
 
-        #================= BOTON VOLVER ====================
+        #========== BARRA INFERIOR: pasar pagina y volver ==========
         - button:
-            align: BOTTOM_MID
-            width: 475
+            x: 20
+            y: 435
+            width: 120
+            height: 45
+            bg_color: 0x455A64
+            bg_opa: COVER
+            radius: 8
+            widgets:
+              - label:
+                  align: CENTER
+                  text_font: light48
+                  text: "\U000F0731"
+                  text_color: 0xFFFFFF
+            on_click:
+              - homeassistant.action:
+                  action: input_number.decrement
+                  data:
+                    entity_id: input_number.pagina_canciones
+
+        - button:
+            x: 150
+            y: 435
+            width: 180
             height: 45
             bg_color: 0x8A2BE2
             bg_grad_color: 0xE6E6FA
             bg_grad_dir: VER
             bg_opa: COVER
-            border_opa: TRANSP
-            radius: 0
+            radius: 8
             widgets:
               - label:
+                  id: lbl_pagina
                   align: CENTER
-                  text: "VOLVER"
+                  text: "1 / 1"
                   text_color: 0xFFFFFF
             on_click:
               - lambda: lv_scr_load(id(page_musica).obj);
+
+        - button:
+            x: 340
+            y: 435
+            width: 120
+            height: 45
+            bg_color: 0x455A64
+            bg_opa: COVER
+            radius: 8
+            widgets:
+              - label:
+                  align: CENTER
+                  text_font: light48
+                  text: "\U000F0734"
+                  text_color: 0xFFFFFF
+            on_click:
+              - homeassistant.action:
+                  action: input_number.increment
+                  data:
+                    entity_id: input_number.pagina_canciones
