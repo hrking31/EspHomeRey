@@ -4,10 +4,8 @@ esphome:
 esp8266:
   board: d1_mini
 
-# Enable logging
 logger:
 
-# Enable Home Assistant API
 api:
   encryption:
     key: !secret api_key
@@ -26,7 +24,7 @@ wifi:
     gateway: !secret gateway
     subnet: !secret subnet
 
-  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  # Punto de acceso de emergencia por si falla el wifi de la casa
   ap:
     ssid: "Ventilador-Cuarto"
     password: !secret ap_password
@@ -51,11 +49,9 @@ uart:
 tuya:
   uart_id: uart_tuya
 
-# ////////////////////////////////////////////////////////////////////////
-
 text_sensor:
   - platform: version
-    name: Ventilador Cuarto Version
+    name: "Ventilador Cuarto Version"
   - platform: wifi_info
     ip_address:
       name: "IP Ventilador Cuarto"
@@ -81,24 +77,102 @@ button:
   - platform: restart
     name: "Ventilador Cuarto Restart"
 
-fan:
-  - platform: tuya
-    id: ventilador_cuarto
-    name: "Ventilador Cuarto"
-    switch_datapoint: 1
+# ---- Interruptores que se ven en Home Assistant ----
+# El ventilador siempre arranca en velocidad baja, asi que "Baja" es el que
+# lo enciende. Media y Alta solo cambian la velocidad de un ventilador que ya
+# esta encendido: si esta apagado no hacen nada y el interruptor se devuelve
+# solo a apagado. Apagar cualquiera de los tres apaga el ventilador.
+# El estado se lee de las entidades internas de mas abajo, asi que si alguien
+# usa el control remoto los interruptores se actualizan igual.
+switch:
+  - platform: template
+    name: "Ventilador Cuarto Baja"
+    icon: "mdi:fan-speed-1"
+    lambda: |-
+      return id(ventilador_encendido).state && id(ventilador_velocidad).current_option() == "Baja";
+    turn_on_action:
+      - switch.turn_on: ventilador_encendido
+      - select.set:
+          id: ventilador_velocidad
+          option: "Baja"
+    turn_off_action:
+      - switch.turn_off: ventilador_encendido
 
+  - platform: template
+    name: "Ventilador Cuarto Media"
+    icon: "mdi:fan-speed-2"
+    lambda: |-
+      return id(ventilador_encendido).state && id(ventilador_velocidad).current_option() == "Media";
+    turn_on_action:
+      - if:
+          condition:
+            switch.is_on: ventilador_encendido
+          then:
+            - select.set:
+                id: ventilador_velocidad
+                option: "Media"
+    turn_off_action:
+      - switch.turn_off: ventilador_encendido
+
+  - platform: template
+    name: "Ventilador Cuarto Alta"
+    icon: "mdi:fan-speed-3"
+    lambda: |-
+      return id(ventilador_encendido).state && id(ventilador_velocidad).current_option() == "Alta";
+    turn_on_action:
+      - if:
+          condition:
+            switch.is_on: ventilador_encendido
+          then:
+            - select.set:
+                id: ventilador_velocidad
+                option: "Alta"
+    turn_off_action:
+      - switch.turn_off: ventilador_encendido
+
+  - platform: template
+    name: "Ventilador Cuarto Oscilacion"
+    icon: "mdi:arrow-oscillating"
+    lambda: |-
+      return id(ventilador_oscilacion).current_option() == "Encendida";
+    turn_on_action:
+      - select.set:
+          id: ventilador_oscilacion
+          option: "Encendida"
+    turn_off_action:
+      - select.set:
+          id: ventilador_oscilacion
+          option: "Apagada"
+
+  # Entidad interna: no aparece en Home Assistant
+  - platform: tuya
+    id: ventilador_encendido
+    switch_datapoint: 1
+    internal: true
 
 select:
+  # ---- Entidades internas: no aparecen en Home Assistant ----
+  # Son las que de verdad le hablan al MCU; los interruptores las accionan.
   - platform: tuya
-    name: "Ventilador Cuarto Velocidad"
+    id: ventilador_velocidad
     enum_datapoint: 3
     optimistic: true
-    icon: "mdi:fan"
+    internal: true
     options:
       0: "Baja"
       1: "Media"
       2: "Alta"
 
+  - platform: tuya
+    id: ventilador_oscilacion
+    enum_datapoint: 4
+    optimistic: true
+    internal: true
+    options:
+      0: "Encendida"
+      1: "Apagada"
+
+  # ---- Selectores que si se ven en Home Assistant ----
   - platform: tuya
     name: "Ventilador Cuarto Modo"
     enum_datapoint: 2
@@ -108,15 +182,6 @@ select:
       0: "Normal"
       1: "Nocturno"
       2: "Natural"
-
-  - platform: tuya
-    name: "Ventilador Cuarto Oscilacion"
-    enum_datapoint: 4
-    optimistic: true
-    icon: "mdi:arrow-oscillating"
-    options:
-      0: "Encendida"
-      1: "Apagada"
 
   - platform: tuya
     name: "Ventilador Cuarto Temporizador"
