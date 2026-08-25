@@ -17,6 +17,7 @@ ota:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  min_auth_mode: WPA2
 
   manual_ip:
     static_ip: !secret ip_extractor
@@ -32,11 +33,9 @@ captive_portal:
 web_server:
   port: 80
 
-# ////////////////////////////////////////////////////////////////////////
-
 text_sensor:
   - platform: version
-    name: Extractor
+    name: "Extractor Version"
   - platform: wifi_info
     ip_address:
       name: "IP Extractor"
@@ -45,17 +44,25 @@ sensor:
   - platform: uptime
     name: "Extractor Uptime"
     update_interval: 60s
+  - platform: wifi_signal
+    name: "Extractor WiFi"
+    update_interval: 60s
+
+button:
+  - platform: restart
+    name: "Extractor Restart"
 
 binary_sensor:
   - platform: status
     name: "Extractor Status"
 
+  # Boton del propio aparato
   - platform: gpio
+    name: "Extractor Boton Fisico"
     pin:
       number: GPIO0
       mode: INPUT_PULLUP
-      inverted: True
-    name: "Boton Fisico"
+      inverted: true
     on_press:
       - switch.toggle: relay
 
@@ -68,4 +75,4 @@ switch:
 status_led:
   pin:
     number: GPIO13
-    inverted: yes
+    inverted: true
