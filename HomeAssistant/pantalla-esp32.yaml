@@ -1,6 +1,6 @@
 substitutions:
   name: espantalla
-  friendly_name: ESPANTALLA
+  friendly_name: ESPPantalla
 
   lightbulb: "\U000F0335"
   light_recessed: "\U000F179B"
@@ -95,6 +95,10 @@ web_server:
 # ===============================================
 # =============== INTERRUPTORES =================
 # ===============================================
+button:
+  - platform: restart
+    name: "Restart"
+
 switch:
   - platform: template
     name: Antiburn
@@ -151,9 +155,12 @@ globals:
 # ============= SENSORES DE TEXTO ===============
 # ===============================================
 text_sensor:
+  - platform: version
+    name: "Version"
+
   - platform: wifi_info
     ip_address:
-      name: "IP Pantalla ESP32"
+      name: "IP"
 
   # ===============================================
   # ============ MUSICA: QUE SUENA ================
@@ -370,6 +377,9 @@ text_sensor:
 # =============== SENSOR BINARIO ================
 # ===============================================
 binary_sensor:
+  - platform: status
+    name: "Status"
+
   # ===============================================
   # ======== LAMPARA PRINCESAS SWITCH =============
   # ===============================================
@@ -614,6 +624,14 @@ script:
 # ==================== SENSOR ===================
 # ===============================================
 sensor:
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+
+  - platform: wifi_signal
+    name: "WiFi"
+    update_interval: 60s
+
   #================================================
   #=================TEMPERATURA====================
   #================================================
@@ -666,7 +684,7 @@ light:
 
   - platform: binary
     output: internal_relay_1
-    name: luz Princesas
+    name: Luz Princesas
     id: internal_light
     on_turn_on:
       then:

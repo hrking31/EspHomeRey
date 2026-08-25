@@ -1,5 +1,6 @@
 esphome:
   name: luces_cocina
+  friendly_name: Luces Cocina
 
 esp8266:
   board: esp01_1m
@@ -35,22 +36,22 @@ web_server:
 
 text_sensor:
   - platform: version
-    name: "Luces Cocina Version"
+    name: "Version"
   - platform: wifi_info
     ip_address:
-      name: "IP Luces Cocina"
+      name: "IP"
 
 sensor:
   - platform: uptime
-    name: "Luces Cocina Uptime"
+    name: "Uptime"
     update_interval: 60s
   - platform: wifi_signal
-    name: "Luces Cocina WiFi"
+    name: "WiFi"
     update_interval: 60s
 
 button:
   - platform: restart
-    name: "Luces Cocina Restart"
+    name: "Restart"
 
 switch:
   - platform: gpio
@@ -64,11 +65,11 @@ switch:
 
 binary_sensor:
   - platform: status
-    name: "Luces Cocina"
+    name: "Status"
 
   # Botones del propio aparato
   - platform: gpio
-    name: "Luz Cocina"
+    name: "Boton Luz Cocina"
     pin:
       number: GPIO0
       mode: INPUT_PULLUP
@@ -76,7 +77,7 @@ binary_sensor:
     on_press:
       - switch.toggle: relay_2
   - platform: gpio
-    name: "Luz Labores"
+    name: "Boton Luz Labores"
     pin:
       number: GPIO9
       mode: INPUT_PULLUP

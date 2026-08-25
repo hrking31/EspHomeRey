@@ -1,5 +1,6 @@
 esphome:
   name: ventilador-cuarto
+  friendly_name: Ventilador Cuarto
 
 esp8266:
   board: d1_mini
@@ -51,31 +52,31 @@ tuya:
 
 text_sensor:
   - platform: version
-    name: "Ventilador Cuarto Version"
+    name: "Version"
   - platform: wifi_info
     ip_address:
-      name: "IP Ventilador Cuarto"
+      name: "IP"
 
 sensor:
   - platform: tuya
-    name: "Ventilador Cuarto Temporizador Restante"
+    name: "Temporizador Restante"
     sensor_datapoint: 7
     unit_of_measurement: min
     icon: "mdi:timer-sand"
   - platform: uptime
-    name: "Ventilador Cuarto Uptime"
+    name: "Uptime"
     update_interval: 60s
   - platform: wifi_signal
-    name: "Ventilador Cuarto WiFi"
+    name: "WiFi"
     update_interval: 60s
 
 binary_sensor:
   - platform: status
-    name: "Ventilador Cuarto Status"
+    name: "Status"
 
 button:
   - platform: restart
-    name: "Ventilador Cuarto Restart"
+    name: "Restart"
 
 # ---- Interruptores que se ven en Home Assistant ----
 # El ventilador siempre arranca en velocidad baja, asi que "Baja" es el que
@@ -86,7 +87,7 @@ button:
 # usa el control remoto los interruptores se actualizan igual.
 switch:
   - platform: template
-    name: "Ventilador Cuarto Baja"
+    name: "Baja"
     icon: "mdi:fan-speed-1"
     lambda: |-
       return id(ventilador_encendido).state && id(ventilador_velocidad).current_option() == "Baja";
@@ -99,7 +100,7 @@ switch:
       - switch.turn_off: ventilador_encendido
 
   - platform: template
-    name: "Ventilador Cuarto Media"
+    name: "Media"
     icon: "mdi:fan-speed-2"
     lambda: |-
       return id(ventilador_encendido).state && id(ventilador_velocidad).current_option() == "Media";
@@ -115,7 +116,7 @@ switch:
       - switch.turn_off: ventilador_encendido
 
   - platform: template
-    name: "Ventilador Cuarto Alta"
+    name: "Alta"
     icon: "mdi:fan-speed-3"
     lambda: |-
       return id(ventilador_encendido).state && id(ventilador_velocidad).current_option() == "Alta";
@@ -131,7 +132,7 @@ switch:
       - switch.turn_off: ventilador_encendido
 
   - platform: template
-    name: "Ventilador Cuarto Oscilacion"
+    name: "Oscilacion"
     icon: "mdi:arrow-oscillating"
     lambda: |-
       return id(ventilador_oscilacion).current_option() == "Encendida";
@@ -174,7 +175,7 @@ select:
 
   # ---- Selectores que si se ven en Home Assistant ----
   - platform: tuya
-    name: "Ventilador Cuarto Modo"
+    name: "Modo"
     enum_datapoint: 2
     optimistic: true
     icon: "mdi:weather-windy"
@@ -184,7 +185,7 @@ select:
       2: "Natural"
 
   - platform: tuya
-    name: "Ventilador Cuarto Temporizador"
+    name: "Temporizador"
     enum_datapoint: 6
     optimistic: true
     icon: "mdi:timer-outline"
