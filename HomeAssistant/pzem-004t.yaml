@@ -1,6 +1,7 @@
 esphome:
   name: pzem-004t
-  platform: ESP8266
+
+esp8266:
   board: nodemcuv2
 
 logger:
@@ -10,15 +11,16 @@ api:
     key: !secret api_key
 
 ota:
-  platform: esphome
-  password: !secret ota_password
+  - platform: esphome
+    password: !secret ota_password
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-  
+  min_auth_mode: WPA2
+
   manual_ip:
-    static_ip: !secret ip _pzem-004t
+    static_ip: !secret ip_pzem-004t
     gateway: !secret gateway
     subnet: !secret subnet
 
@@ -31,8 +33,6 @@ captive_portal:
 web_server:
   port: 80
 
-#/////////////////////////////////////////////////////////////////////////////////
-
 uart:
   - id: ubus
     tx_pin: D5
@@ -44,17 +44,18 @@ time:
   platform: sntp
   id: my_time
 
+  # Justo antes de medianoche guarda el consumo del dia que termina
   on_time:
-      - seconds: 57
-        minutes: 59
-        hours: 23
-        then:  
-          - sensor.template.publish:
-              id: template_pMeter_veille
-              state: !lambda return id(pMeter_power_of_day).state;
+    - seconds: 57
+      minutes: 59
+      hours: 23
+      then:
+        - sensor.template.publish:
+            id: template_pMeter_veille
+            state: !lambda return id(pMeter_power_of_day).state;
 
 sensor:
-# PZEM-004T V3 
+  # PZEM-004T V3
   - platform: pzemac
     address: 1
     current:
@@ -89,17 +90,17 @@ sensor:
     accuracy_decimals: 1
     update_interval: 5s
     icon: mdi:power
-    lambda: return (( (id(pMeter_energy).state)/1000.0));
+    lambda: return (id(pMeter_energy).state / 1000.0);
 
   - platform: total_daily_energy
     name: "pMeter_of_day"
-    power_id: pMeter_power 
+    power_id: pMeter_power
     unit_of_measurement: "kWh"
     accuracy_decimals: 2
     id: pMeter_power_of_day
     filters:
-        # Multiplication factor from W to kW is 0.001
-        - multiply: 0.001
+      # De W a kW
+      - multiply: 0.001
     icon: mdi:counter
 
   - platform: template
@@ -110,6 +111,8 @@ sensor:
     icon: mdi:power
     update_interval: 10s
 
+  # Potencia aparente S = P / factor de potencia.
+  # Con el factor en cero (sin carga) la division daria infinito.
   - platform: template
     name: "pMeter_power_apparente"
     id: pMeter_power_apparente
@@ -117,8 +120,13 @@ sensor:
     accuracy_decimals: 2
     update_interval: 10s
     icon: mdi:power
-    lambda: return ( (id(pMeter_power).state/id(pMeter_power_factor).state));
+    lambda: |-
+      float pf = id(pMeter_power_factor).state;
+      float p = id(pMeter_power).state;
+      if (isnan(pf) || isnan(p) || pf < 0.01f) return 0.0f;
+      return p / pf;
 
+  # Potencia reactiva Q = raiz(S^2 - P^2), con S la aparente y P la real.
   - platform: template
     name: "pMeter_power_reactive"
     id: pMeter_power_reactive
@@ -126,8 +134,11 @@ sensor:
     accuracy_decimals: 2
     update_interval: 10s
     icon: mdi:power
-    #lambda: return ( ((id(pMeter_power_reactive).state)*sin(acos((id(pMeter_power_factor).state))) ) );
-    lambda: return ( ( sqrt( (id(pMeter_power_reactive).state)*(id(pMeter_power_reactive).state)   -  (id(pMeter_power_factor).state)*(id(pMeter_power_factor).state) ) )  );
+    lambda: |-
+      float s = id(pMeter_power_apparente).state;
+      float p = id(pMeter_power).state;
+      if (isnan(s) || isnan(p) || s <= p) return 0.0f;
+      return sqrtf(s * s - p * p);
 
   - platform: wifi_signal
     name: "WiFi power_pMeter"
@@ -135,7 +146,7 @@ sensor:
 
   - platform: uptime
     name: "up"
-    id: uptime_sec 
+    id: uptime_sec
 
 switch:
   - platform: restart
@@ -143,15 +154,21 @@ switch:
 
 binary_sensor:
   - platform: status
-    name: "pMeter_status"    
+    name: "pMeter_status"
 
 text_sensor:
+  - platform: version
+    name: "pMeter_version"
+  - platform: wifi_info
+    ip_address:
+      name: "IP pMeter"
+
   - platform: template
     name: pMeter_uptime
     lambda: |-
       int seconds = (id(uptime_sec).state);
       int days = seconds / (24 * 3600);
-      seconds = seconds % (24 * 3600); 
+      seconds = seconds % (24 * 3600);
       int hours = seconds / 3600;
       seconds = seconds % 3600;
       int minutes = seconds /  60;
