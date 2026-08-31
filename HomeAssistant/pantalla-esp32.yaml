@@ -2,30 +2,9 @@ substitutions:
   name: espantalla
   friendly_name: ESPPantalla
 
-  lightbulb: "\U000F0335"
+  # Unico icono que se usa como variable. Los demas van escritos
+  # directamente dentro de cada widget.
   light_recessed: "\U000F179B"
-  lamp: "\U000F06B5"
-  floor_lamp: "\U000F08DD"
-  string_lights: "\U000F12BA"
-  clock: "\U000F0150"
-  fan: "\U000F0210"
-  blinds_horizontal: "\U000F1A2B"
-  blinds_horizontal_closed: "\U000F1A2C"
-  curtains_closed: "\U000F1847"
-  curtains: "\U000F1846"
-  wallsconce: "\U000F091C"
-  bed: "\U000F02E3"
-  bed_empty: "\U000F08A0"
-  thermometer_high: "\U000F10C2"
-  humidity: "\U000F058E"
-  wifi: "\U000F05A9"
-  power: "\U000F0425"
-  OutdoorLamp: "\U000F1054"
-  MicrosoftXboxControllerMenu: "\U000F0E6F"
-  Palette: "\U000F03D8"
-  CeilingLightMultiple: "\U000F18DD"
-  CalendarMonth: "\U000F0E17"
-  SunThermometer: "\U000F18D6"
 
 esphome:
   name: "${name}"
@@ -162,217 +141,6 @@ text_sensor:
     ip_address:
       name: "IP"
 
-  # ===============================================
-  # ============ MUSICA: QUE SUENA ================
-  # ===============================================
-  - platform: homeassistant
-    id: musica_titulo
-    entity_id: media_player.google_mi_2
-    attribute: media_title
-    on_value:
-      - lvgl.label.update:
-          id: lbl_musica_titulo
-          text: !lambda |-
-            if (x.empty()) return std::string("Nada sonando");
-            return x;
-
-  - platform: homeassistant
-    id: musica_artista
-    entity_id: media_player.google_mi_2
-    attribute: media_artist
-    on_value:
-      - lvgl.label.update:
-          id: lbl_musica_artista
-          text: !lambda return x;
-
-  # Estado del reproductor: cambia el icono entre play y pausa
-  - platform: homeassistant
-    id: musica_estado
-    entity_id: media_player.google_mi_2
-    on_value:
-      - lvgl.label.update:
-          id: lbl_icono_play
-          text: !lambda |-
-            if (x == "playing") return std::string("󰏤");
-            return std::string("󰐊");
-
-  # ===============================================
-  # ===== CANCIONES: nombres desde la carpeta =====
-  # ===============================================
-  # Los nombres salen de /media/Musica Princesas a traves del sensor
-  # folder de Home Assistant. Si se anade o quita un mp3, los botones
-  # cambian solos: no hay ningun titulo escrito dentro del firmware.
-
-  - platform: homeassistant
-    id: cancion_1
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_1
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_1
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_1
-          else:
-            - lvgl.widget.show: btn_cancion_1
-
-  - platform: homeassistant
-    id: cancion_2
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_2
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_2
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_2
-          else:
-            - lvgl.widget.show: btn_cancion_2
-
-  - platform: homeassistant
-    id: cancion_3
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_3
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_3
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_3
-          else:
-            - lvgl.widget.show: btn_cancion_3
-
-  - platform: homeassistant
-    id: cancion_4
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_4
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_4
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_4
-          else:
-            - lvgl.widget.show: btn_cancion_4
-
-  - platform: homeassistant
-    id: cancion_5
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_5
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_5
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_5
-          else:
-            - lvgl.widget.show: btn_cancion_5
-
-  - platform: homeassistant
-    id: cancion_6
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_6
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_6
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_6
-          else:
-            - lvgl.widget.show: btn_cancion_6
-
-  - platform: homeassistant
-    id: cancion_7
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_7
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_7
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_7
-          else:
-            - lvgl.widget.show: btn_cancion_7
-
-  - platform: homeassistant
-    id: cancion_8
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_8
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_8
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_8
-          else:
-            - lvgl.widget.show: btn_cancion_8
-
-  - platform: homeassistant
-    id: cancion_9
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_9
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_9
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_9
-          else:
-            - lvgl.widget.show: btn_cancion_9
-
-  - platform: homeassistant
-    id: cancion_10
-    entity_id: sensor.canciones_princesas
-    attribute: nombre_10
-    on_value:
-      - lvgl.label.update:
-          id: lbl_cancion_10
-          text: !lambda return x;
-      - if:
-          condition:
-            lambda: return x.empty();
-          then:
-            - lvgl.widget.hide: btn_cancion_10
-          else:
-            - lvgl.widget.show: btn_cancion_10
-
-  # Indicador de pagina ("1 / 3") de la vista de canciones
-  - platform: homeassistant
-    id: paginas_canciones
-    entity_id: sensor.canciones_princesas
-    attribute: indicador
-    on_value:
-      - lvgl.label.update:
-          id: lbl_pagina
-          text: !lambda return x;
-
 # ===============================================
 # =============== SENSOR BINARIO ================
 # ===============================================
@@ -386,6 +154,7 @@ binary_sensor:
   - platform: homeassistant
     id: lampara_estado
     entity_id: light.lampara_pricesas
+    trigger_on_initial_state: true
     on_state:
       then:
         - if:
@@ -399,10 +168,6 @@ binary_sensor:
               - lvgl.widget.update:
                   id: lampara_princesas_boton
                   text_color: 0xFF0000
-        # - lvgl.widget.update:
-        #     id: light_princesas_btn
-        #     state:
-        #       checked: !lambda return x;
   # ===============================================
   # ========== VENTILADOR PRINCESAS 1 =============
   # ===============================================
@@ -556,37 +321,62 @@ time:
     id: time_comp
     on_time_sync:
       - script.execute: time_update
+      # Al arrancar deja el brillo que corresponde a la hora real
+      - if:
+          condition:
+            light.is_on: back_light
+          then:
+            - script.execute: aplicar_brillo
     on_time:
       - minutes: "*"
         seconds: 0
         then:
           - script.execute: time_update
+      # Cambio de brillo de dia y de noche. Solo si la pantalla ya esta
+      # encendida: si esta dormida no debe despertarse sola de madrugada.
       - hours: 5
         minutes: 0
         seconds: 0
         then:
-          - light.turn_on:
-              id: back_light
-              brightness: 100%
+          - if:
+              condition:
+                light.is_on: back_light
+              then:
+                - script.execute: aplicar_brillo
       - hours: 18
         minutes: 0
         seconds: 0
         then:
-          - light.turn_on:
-              id: back_light
-              brightness: 40%
+          - if:
+              condition:
+                light.is_on: back_light
+              then:
+                - script.execute: aplicar_brillo
 
 script:
+  # Pone la retroiluminacion en el nivel que toca segun la hora:
+  # 100% de dia (5:00 a 18:00) y 40% de noche.
+  - id: aplicar_brillo
+    then:
+      - light.turn_on:
+          id: back_light
+          brightness: !lambda |-
+            auto now = id(time_comp).now();
+            if (!now.is_valid()) return 1.0f;
+            return (now.hour >= 5 && now.hour < 18) ? 1.0f : 0.4f;
+
   - id: time_update
     then:
       # Actualiza la fecha (Día y Mes)
       - lvgl.label.update:
           id: date_label
           text: !lambda |-
-            static const char * const mon_names[] = {"ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"};
+            // Mes abreviado: con el nombre completo, "SEPTIEMBRE 30" mide
+            // mas de 600 px en letra de 80 y la pantalla solo tiene 480.
+            static const char * const mon_names[] = {"ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"};
             static char date_buf[16];
             auto now = id(time_comp).now();
-            snprintf(date_buf, sizeof(date_buf), "%s %2d", mon_names[now.month-1], now.day_of_month);
+            snprintf(date_buf, sizeof(date_buf), "%s %02d", mon_names[now.month-1], now.day_of_month);
             return date_buf;
 
       # Actualiza el día de la semana
@@ -639,26 +429,11 @@ sensor:
     entity_id: sensor.temperatura_01_temperature
     id: temperatura_01
     on_value:
-      # - lvgl.indicator.update:
-      #     id: temperature_needle
-      #     value: !lambda return x * 10;
       - lvgl.label.update:
           id: temperature_text
           text:
             format: "%.1f°C"
             args: ["x"]
-
-  # ===============================================
-  # ============= MUSICA: VOLUMEN =================
-  # ===============================================
-  - platform: homeassistant
-    id: musica_volumen
-    entity_id: media_player.google_mi_2
-    attribute: volume_level
-    on_value:
-      - lvgl.slider.update:
-          id: slider_volumen
-          value: !lambda return x * 100;
 
   # ===============================================
   # ======== LAMPARA PRINCESAS BRILLO =============
@@ -694,10 +469,6 @@ light:
         - lvgl.widget.update:
             id: lv_button_2_icon
             text_color: 0x00FF00
-        # - lvgl.widget.update:
-        #     id: lv_button_1
-        #     state:
-        #       checked: true
     on_turn_off:
       then:
         - lvgl.widget.update:
@@ -706,10 +477,6 @@ light:
         - lvgl.widget.update:
             id: lv_button_2_icon
             text_color: 0xFF0000
-        # - lvgl.widget.update:
-        #     id: lv_button_1
-        #     state:
-        #       checked: false
 
 output:
   - platform: ledc
@@ -738,23 +505,11 @@ touchscreen:
   id: my_touchscreen
   display: my_display
 
+  # Cualquier toque reinicia la cuenta que devuelve a la portada
   on_touch:
-    - logger.log:
-        format: Touch at (%d, %d)
-        args: [touch.x, touch.y]
-    - lambda: |-
-        ESP_LOGI("cal", "x=%d, y=%d, x_raw=%d, y_raw=%0d",
-            touch.x,
-            touch.y,
-            touch.x_raw,
-            touch.y_raw
-            );
-
-    # ===============================================
-    # ============== REINICIA TEMPORIZADOR ================
-    # ===============================================
     - lambda: id(inactivity_timer) = 0;
 
+  # Al soltar el dedo, si la pantalla estaba dormida se despierta
   on_release:
     - if:
         condition: lvgl.is_paused
@@ -762,40 +517,23 @@ touchscreen:
           - logger.log: "LVGL resuming"
           - lvgl.resume:
           - lvgl.widget.redraw:
-          - light.turn_on: back_light
+          - script.execute: aplicar_brillo
           - switch.turn_off: switch_antiburn
 
 # ===============================================
-# ============== TAMAÑO DE LETRA ================
+# ============== TAMANO DE LETRA ================
 # ===============================================
+# Cada fuente carga solo los iconos que se dibujan de verdad, porque
+# cada glifo ocupa memoria (sobre todo en los tamanos grandes).
+# Si anades un icono nuevo a un widget, agrega aqui su codigo o
+# en la pantalla saldra un cuadro vacio.
 font:
   - file: "gfonts://Roboto"
-
     id: roboto24
     size: 24
     bpp: 4
     glyphsets:
       - GF_Latin_Core
-    extras:
-      - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
-        glyphs:
-          [
-            "\U000F004B",
-            "\U000F006E",
-            "\U000F012C",
-            "\U000F179B",
-            "\U000F0748",
-            "\U000F1A1B",
-            "\U000F02DC",
-            "\U000F0A02",
-            "\U000F035F",
-            "\U000F0156",
-            "\U000F0C5F",
-            "\U000f0084",
-            "\U000f0091",
-            "\U000F058E",
-            "\U000F10C3",
-          ]
 
   - file: "gfonts://Roboto"
     id: roboto80
@@ -804,102 +542,41 @@ font:
     glyphsets:
       - GF_Latin_Core
 
-  - file: "gfonts://Roboto"
-    id: roboto16
-    size: 16
-    bpp: 4
-    glyphsets:
-      - GF_Latin_Core
-
+  # Icono de conexion con Home Assistant (esquina superior derecha)
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light32
     size: 32
     bpp: 4
     glyphs: [
-        "\U000F0335", # mdi-lightbulb
-        "\U000F08DD", # mdi-floor-lamp
-        "\U000F12BA", # mdi-string-lights
-        "\U000F0150", # mdi-clock
-        "\U000F1797", # mdi-ceiling_fan
-        "\U000F179B", # mdi-light_recessed
-        "\U000F1A2B", # mdi-blinds_horizontal
-        "\U000F1A2C", # mdi-blinds_horizontal_closed
-        "\U000F1847", # mdi-curtains_closed
-        "\U000F1846", # mdi-curtains
-        "\U000F091C", # mdi-wallsconce
-        "\U000F02E3", # mdi-bed
-        "\U000F08A0", # mdi-bed_empty
-        "\U000F10C2", # mdi-thermometer_high
-        "\U000F058E", # mdi-humidity
-        "\U000F05A9",
-        "\U000F0210",
-        "\U000F0CB8", # mdi-playlist-music
+        "\U000F05A9", # wifi
       ]
+
+  # Iconos de los botones de todas las paginas
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light48
     size: 48
     bpp: 4
     glyphs: [
-        "\U000F0335", # mdi-lightbulb
-        "\U000F08DD", # mdi-floor-lamp
-        "\U000F12BA", # mdi-string-lights
-        "\U000F0150", # mdi-clock
-        "\U000F1797", # mdi-ceiling_fan
-        "\U000F179B", # mdi-light_recessed
-        "\U000F1A2B", # mdi-blinds_horizontal
-        "\U000F1A2C", # mdi-blinds_horizontal_closed
-        "\U000F1847", # mdi-curtains_closed
-        "\U000F1846", # mdi-curtains
-        "\U000F091C", # mdi-wallsconce
-        "\U000F02E3", # mdi-bed
-        "\U000F08A0", # mdi-bed_empty
-        "\U000F10C2", # mdi-thermometer_high
-        "\U000F058E", # mdi-humidity
-        "\U000F05A9",
-        "\U000F0210",
-        "\U000F0425",
-        "\U000F09AB",
-        "\U000F1054",
-        "\U000F0E6F",
-        "\U000F03D8",
-        "\U000F18DD",
-        "\U000F0E17",
-        "\U000F18D6",
-        "\U000F075A", # mdi-music
-        "\U000F040A", # mdi-play
-        "\U000F03E4", # mdi-pause
-        "\U000F04AD", # mdi-skip-next
-        "\U000F04AE", # mdi-skip-previous
-        "\U000F057E", # mdi-volume-high
-        "\U000F0CB8", # mdi-playlist-music
-        "\U000F0731", # mdi-arrow-left-bold
-        "\U000F0734", # mdi-arrow-right-bold
-        "\U000F04DB", # mdi-stop
+        "\U000F0150", # menu: reloj
+        "\U000F0210", # menu y los cuatro botones de ventilador
+        "\U000F03D8", # lampara: abrir la pagina de colores
+        "\U000F09AB", # luz del bano
+        "\U000F0E6F", # boton de menu, en el pie de cada pagina
+        "\U000F1054", # menu: lampara, y su boton de encendido
+        "\U000F179B", # luces del cuarto, pasillo y juegos
+        "\U000F18D6", # menu: temperatura
+        "\U000F18DD", # menu: luces
       ]
 
+  # Icono grande de la portada
   - file: "../fonts/materialdesignicons-webfont.ttf" # http://materialdesignicons.com/cdn/7.4.47/
     id: light100
     size: 100
     bpp: 4
     glyphs: [
-        "\U000F0335", # mdi-lightbulb
-        "\U000F08DD", # mdi-floor-lamp
-        "\U000F12BA", # mdi-string-lights
-        "\U000F0150", # mdi-clock
-        "\U000F1797", # mdi-ceiling_fan
-        "\U000F179B", # mdi-light_recessed
-        "\U000F1A2B", # mdi-blinds_horizontal
-        "\U000F1A2C", # mdi-blinds_horizontal_closed
-        "\U000F1847", # mdi-curtains_closed
-        "\U000F1846", # mdi-curtains
-        "\U000F091C", # mdi-wallsconce
-        "\U000F02E3", # mdi-bed
-        "\U000F08A0", # mdi-bed_empty
-        "\U000F10C2", # mdi-thermometer_high
-        "\U000F058E", # mdi-humidity
-        "\U000F05A9",
-        "\U000F0210",
+        "\U000F179B", # luz del cuarto
       ]
+
 # # ===============================================
 # # ======== Display st7701s spi ==================
 # # ===============================================
@@ -979,7 +656,7 @@ interval:
                 condition:
                   lambda: 'return id(inactivity_timer) >= (id(display_timeout).state - 5);'
                 then:
-                  - lambda: lv_scr_load(id(page_luz).obj);
+                  - lvgl.page.show: page_luz
                   - lambda: id(inactivity_timer) = 0;
 
 # # ===============================================
@@ -994,8 +671,10 @@ lvgl:
     then:
       - logger.log: "LVGL is idle"
       - light.turn_off: back_light
+      # El switch antiburn ya deja LVGL en pausa con el modo nieve.
+      # Llamar aqui otra vez a lvgl.pause apagaria esa nieve.
       - switch.turn_on: switch_antiburn
-      - lvgl.pause:
+      - lambda: id(inactivity_timer) = 0;
 
   # # ===============================================
   # # =============== TEMA ==========================
@@ -1004,35 +683,7 @@ lvgl:
     label:
       text_font: roboto24
 
-    # button:
-    #   bg_color: 0x8A2BE2
-    #   bg_grad_color: 0xFF69B4
-    #   bg_grad_dir: VER
-    #   bg_opa: COVER
-    #   border_color: 0x0077b3
-    #   border_width: 1
-    #   text_color: 0xFFFFFF
-    #   pressed: # set some button colors to be different in pressed state
-    #     bg_color: 0xFF69B4
-    #     # bg_grad_color: 0x8A2BE2
-    #   checked: # set some button colors to be different in checked state
-    #     bg_color: 0x8A2BE2
-    #     bg_grad_color: 0x8A2BE2
-    #     text_color: 0xfff300
-
   style_definitions:
-    - id: style_line
-      line_color: 0x0000FF
-      line_width: 8
-      line_rounded: true
-    - id: date_style
-      text_font: roboto24
-      align: center
-      text_color: 0x333333
-      bg_opa: cover
-      radius: 4
-      pad_all: 2
-
     - id: header_footer
       bg_color: 0x8A2BE2
       bg_grad_color: 0xE6E6FA
@@ -1076,45 +727,14 @@ lvgl:
           text_align: right
           text_color: 0xFFFFFF
 
-      # # ===============================================
-      # # =========== PIE DE PAGINA =====================
-      # # ===============================================
-      # - buttonmatrix:
-      #     align: bottom_mid
-      #     styles: header_footer
-      #     pad_all: 0
-      #     outline_width: 0
-      #     id: top_layer
-      #     items:
-      #       styles: header_footer
-      #     rows:
-      #       - buttons:
-      #           - id: page_prev
-      #             text: "\uF053"
-      #             on_press:
-      #               then:
-      #                 lvgl.page.previous:
-      #           - id: page_home
-      #             text: "\uF015"
-      #             on_press:
-      #               then:
-      #                 lvgl.page.show: page_luz
-      #           - id: page_next
-      #             text: "\uF054"
-      #             on_press:
-      #               then:
-      #                 lvgl.page.next:
-
   # # ===============================================
   # # ============== PAGINAS ========================
   # # ===============================================
-  page_wrap: true
   pages:
     #  ===============================================
     # # =========== LUZ PRINCESAS ==============
     # # ===============================================
     - id: page_luz
-      skip: true
       width: 100%
       bg_color: 0x000000 #0xfff300
       bg_opa: COVER
@@ -1123,8 +743,6 @@ lvgl:
         - button:
             width: 470
             height: 424
-            # checkable: true
-            id: lv_button_1
             widgets:
               - label:
                   id: lv_button_1_icon
@@ -1138,7 +756,7 @@ lvgl:
             on_click:
               light.toggle: internal_light
 
-        #================= BOTON MUNU ====================
+        #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
             width: 470
@@ -1155,7 +773,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
-              - lambda: lv_scr_load(id(page_menu).obj);
+              - lvgl.page.show: page_menu
 
         #  ===============================================
         # # =============== PAGINA MENU ==================
@@ -1174,7 +792,7 @@ lvgl:
                   text_align: left
                   text_color: 0xFFFFFF
 
-        #================= BOTON MUNU ====================
+        #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
             width: 475
@@ -1189,7 +807,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
-              - lambda: lv_scr_load(id(page_luz).obj);
+              - lvgl.page.show: page_luz
 
         ##################### VENTILADOR #####################
         - button:
@@ -1203,8 +821,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0210"
             on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_ventilador).obj);
+              - lvgl.page.show: page_ventilador
 
         ##################### LUCES #####################
         - button:
@@ -1218,8 +835,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F18DD"
             on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_luces).obj);
+              - lvgl.page.show: page_luces
 
         ################ LAMPARA COLORES ##################
         - button:
@@ -1233,8 +849,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F1054"
             on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_lampara).obj);
+              - lvgl.page.show: page_lampara
 
         ##################### HORA DYA #####################
         - button:
@@ -1248,8 +863,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0150"
             on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_reloj).obj);
+              - lvgl.page.show: page_reloj
 
         ##################### TEMPERATURA #####################
         - button:
@@ -1263,23 +877,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F18D6"
             on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_temperatura).obj);
-
-        ##################### MUSICA #####################
-        - button:
-            x: 320
-            y: 250
-            width: 120
-            height: 140
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F075A"
-            on_click:
-              - lambda: |-
-                  lv_scr_load(id(page_musica).obj);
+              - lvgl.page.show: page_temperatura
 
         #  ===============================================
         # # =========== PAGINA VENTILADOR  ===============
@@ -1298,7 +896,7 @@ lvgl:
                   text_align: left
                   text_color: 0xFFFFFF
 
-        #================= BOTON MUNU ====================
+        #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
             width: 475
@@ -1315,7 +913,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
-              - lambda: lv_scr_load(id(page_menu).obj);
+              - lvgl.page.show: page_menu
 
         #================= FAN 1 ====================
         - button:
@@ -1323,8 +921,6 @@ lvgl:
             y: 60
             width: 200
             height: 160
-            # checkable: true
-            id: btn_fan_1
             widgets:
               - label:
                   id: fan_1
@@ -1347,8 +943,6 @@ lvgl:
             y: 60
             width: 200
             height: 160
-            # checkable: true
-            id: btn_fan_2
             widgets:
               - label:
                   id: fan_2
@@ -1359,7 +953,7 @@ lvgl:
                   align: "BOTTOM_LEFT"
                   text: "Velocidad 2"
                   long_mode: dot
-            on_short_click:
+            on_click:
               - homeassistant.action:
                   action: fan.toggle
                   data:
@@ -1371,8 +965,6 @@ lvgl:
             y: 260
             width: 200
             height: 160
-            # checkable: true
-            id: btn_fan_3
             widgets:
               - label:
                   id: fan_3
@@ -1383,7 +975,7 @@ lvgl:
                   align: "BOTTOM_LEFT"
                   text: "Velocidad 3"
                   long_mode: dot
-            on_short_click:
+            on_click:
               - homeassistant.action:
                   action: fan.toggle
                   data:
@@ -1395,8 +987,6 @@ lvgl:
             y: 260
             width: 200
             height: 160
-            # checkable: true
-            id: btn_fan_4
             widgets:
               - label:
                   id: fan_4
@@ -1407,7 +997,7 @@ lvgl:
                   align: "BOTTOM_LEFT"
                   text: "Velocidad 4"
                   long_mode: dot
-            on_short_click:
+            on_click:
               - homeassistant.action:
                   action: fan.toggle
                   data:
@@ -1436,7 +1026,6 @@ lvgl:
             y: 60
             width: 200
             height: 160
-            # checkable: true
             id: lv_button_2
             widgets:
               - label:
@@ -1457,8 +1046,6 @@ lvgl:
             y: 60
             width: 200
             height: 160
-            # checkable: true
-            id: pasillo_btn_1
             widgets:
               - label:
                   id: luz_pasillo_boton
@@ -1481,8 +1068,6 @@ lvgl:
             y: 260
             width: 200
             height: 160
-            # checkable: true
-            id: bano_btn_2
             widgets:
               - label:
                   id: luz_bano_boton
@@ -1491,7 +1076,7 @@ lvgl:
                   text: "\U000F09AB"
               - label:
                   align: "BOTTOM_LEFT"
-                  text: "luz Bano"
+                  text: "Luz Baño"
                   long_mode: dot
             on_click:
               - homeassistant.action:
@@ -1505,8 +1090,6 @@ lvgl:
             y: 260
             width: 200
             height: 160
-            # checkable: true
-            id: papis_btn_3
             widgets:
               - label:
                   id: luz_juegos_boton
@@ -1523,7 +1106,7 @@ lvgl:
                   data:
                     entity_id: light.luz_juegos
 
-        #================= BOTON MUNU ====================
+        #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
             width: 475
@@ -1540,7 +1123,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
-              - lambda: lv_scr_load(id(page_menu).obj);
+              - lvgl.page.show: page_menu
 
         #  ===============================================
         # # =========== PAGINA LAMPARA ==============
@@ -1578,12 +1161,10 @@ lvgl:
 
         #================= BOTON ON-OFF ====================
         - button:
-            id: light_princesas_btn
             x: 305
             y: 190
             width: 120
             height: 100
-            # checkable: true
             widgets:
               - label:
                   id: lampara_princesas_boton
@@ -1608,9 +1189,9 @@ lvgl:
                   text_font: light48
                   text: "\U000F03D8"
             on_click:
-              - lambda: lv_scr_load(id(page_lampara_color).obj);
+              - lvgl.page.show: page_lampara_color
 
-        #================= BOTON MUNU ====================
+        #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
             width: 475
@@ -1627,7 +1208,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
-              - lambda: lv_scr_load(id(page_menu).obj);
+              - lvgl.page.show: page_menu
 
         #  ===============================================
         # # =========== PAGINA COLORES ==============
@@ -1798,7 +1379,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
-              - lambda: lv_scr_load(id(page_lampara).obj);
+              - lvgl.page.show: page_lampara
 
         #  ===============================================
         # # =============== PAGINA RELOJ =================
@@ -1838,10 +1419,10 @@ lvgl:
             align: LV_ALIGN_CENTER
             y: 80
             text_font: roboto80
-            text: "ENERO 01"
+            text: "ENE 01"
             text_color: 0x000000
 
-        #================= BOTON MUNU ====================
+        #================= BOTON MENU ====================
         - button:
             align: BOTTOM_MID
             width: 475
@@ -1858,7 +1439,7 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
-              - lambda: lv_scr_load(id(page_menu).obj);
+              - lvgl.page.show: page_menu
 
         #  ===============================================
         # # =========== PAGINA TEMPERATURA ==============
@@ -1880,7 +1461,7 @@ lvgl:
 
         - label:
             id: temperature_text
-            text: "Temperatura: --°C"
+            text: "--°C"
             align: CENTER
             # y: 100
             text_font: roboto80
@@ -1890,196 +1471,6 @@ lvgl:
             text: "TEMPERATURA DEL CUARTO"
             align: CENTER
             y: 100
-
-        #================= BOTON MUNU ====================
-        - button:
-            align: BOTTOM_MID
-            width: 475
-            height: 45
-            bg_color: 0x8A2BE2
-            bg_grad_color: 0xE6E6FA
-            bg_grad_dir: VER
-            bg_opa: COVER
-            border_opa: TRANSP
-            radius: 0
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F0E6F"
-            on_click:
-              - lambda: lv_scr_load(id(page_menu).obj);
-
-    #  ===============================================
-    # # =============== PAGINA MUSICA ================
-    # # ==============================================
-    - id: page_musica
-      bg_color: 0x1C1C2E
-      bg_opa: COVER
-      widgets:
-        - obj:
-            align: TOP_MID
-            styles: header_footer
-            widgets:
-              - label:
-                  text: "MUSICA"
-                  align: TOP_LEFT
-                  text_align: left
-                  text_color: 0xFFFFFF
-
-        #============ PONER MUSICA (llama a un script de HA) ============
-        - button:
-            x: 20
-            y: 50
-            width: 215
-            height: 65
-            bg_color: 0xD81B60
-            bg_grad_color: 0xF06292
-            bg_grad_dir: VER
-            bg_opa: COVER
-            radius: 12
-            widgets:
-              - label:
-                  align: LEFT_MID
-                  x: 10
-                  text_font: light32
-                  text: "\U000F0CB8"
-                  text_color: 0xFFFFFF
-              - label:
-                  align: CENTER
-                  x: 25
-                  text_font: roboto16
-                  text: "PONER TODO"
-                  text_color: 0xFFFFFF
-            on_click:
-              - homeassistant.action:
-                  action: script.turn_on
-                  data:
-                    entity_id: script.musica_princesas
-
-        #============ ELEGIR CANCION ============
-        - button:
-            x: 245
-            y: 50
-            width: 215
-            height: 65
-            bg_color: 0x00897B
-            bg_grad_color: 0x4DB6AC
-            bg_grad_dir: VER
-            bg_opa: COVER
-            radius: 12
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: roboto16
-                  text: "ELEGIR CANCION"
-                  text_color: 0xFFFFFF
-            on_click:
-              - lambda: lv_scr_load(id(page_canciones).obj);
-
-        #============ QUE SUENA AHORA ============
-        - label:
-            id: lbl_musica_titulo
-            x: 20
-            y: 128
-            width: 440
-            height: 45
-            text: "Nada sonando"
-            text_align: CENTER
-            text_color: 0xFFFFFF
-            long_mode: dot
-
-        - label:
-            id: lbl_musica_artista
-            x: 20
-            y: 174
-            width: 440
-            text: ""
-            text_align: CENTER
-            text_color: 0xA0A0C0
-            long_mode: dot
-
-        #============ ANTERIOR ============
-        - button:
-            x: 40
-            y: 235
-            width: 110
-            height: 90
-            bg_color: 0x2E2E4A
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F04AE"
-                  text_color: 0xFFFFFF
-            on_click:
-              - homeassistant.action:
-                  action: media_player.media_previous_track
-                  data:
-                    entity_id: media_player.google_mi_2
-
-        #============ PLAY / PAUSA ============
-        - button:
-            x: 185
-            y: 235
-            width: 110
-            height: 90
-            bg_color: 0x3D5AFE
-            widgets:
-              - label:
-                  id: lbl_icono_play
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F040A"
-                  text_color: 0xFFFFFF
-            on_click:
-              - homeassistant.action:
-                  action: media_player.media_play_pause
-                  data:
-                    entity_id: media_player.google_mi_2
-
-        #============ SIGUIENTE ============
-        - button:
-            x: 330
-            y: 235
-            width: 110
-            height: 90
-            bg_color: 0x2E2E4A
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F04AD"
-                  text_color: 0xFFFFFF
-            on_click:
-              - homeassistant.action:
-                  action: media_player.media_next_track
-                  data:
-                    entity_id: media_player.google_mi_2
-
-        #============ VOLUMEN ============
-        - label:
-            x: 30
-            y: 345
-            text_font: light48
-            text: "\U000F057E"
-            text_color: 0xFFFFFF
-
-        - slider:
-            id: slider_volumen
-            x: 100
-            y: 355
-            width: 340
-            height: 30
-            min_value: 0
-            max_value: 100
-            value: 0
-            on_release:
-              - homeassistant.action:
-                  action: media_player.volume_set
-                  data:
-                    entity_id: media_player.google_mi_2
-                    volume_level: !lambda return x / 100.0;
 
         #================= BOTON MENU ====================
         - button:
@@ -2098,356 +1489,5 @@ lvgl:
                   text_font: light48
                   text: "\U000F0E6F"
             on_click:
-              # Salir del reproductor detiene la musica
-              - homeassistant.action:
-                  action: media_player.media_stop
-                  data:
-                    entity_id: media_player.google_mi_2
-              - lambda: lv_scr_load(id(page_menu).obj);
+              - lvgl.page.show: page_menu
 
-    #  ===============================================
-    # # ============= PAGINA CANCIONES ===============
-    # # ==============================================
-    - id: page_canciones
-      bg_color: 0x1C1C2E
-      bg_opa: COVER
-      widgets:
-        - obj:
-            align: TOP_MID
-            styles: header_footer
-            widgets:
-              - label:
-                  text: "ELEGIR CANCION"
-                  align: TOP_LEFT
-                  text_align: left
-                  text_color: 0xFFFFFF
-
-        #============ CANCION 1 ============
-        - button:
-            id: btn_cancion_1
-            x: 20
-            y: 50
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0xC2185B
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_1
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "1"
-
-        #============ CANCION 2 ============
-        - button:
-            id: btn_cancion_2
-            x: 250
-            y: 50
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0x00838F
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_2
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "2"
-
-        #============ CANCION 3 ============
-        - button:
-            id: btn_cancion_3
-            x: 20
-            y: 126
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0x6A1B9A
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_3
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "3"
-
-        #============ CANCION 4 ============
-        - button:
-            id: btn_cancion_4
-            x: 250
-            y: 126
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0x2E7D32
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_4
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "4"
-
-        #============ CANCION 5 ============
-        - button:
-            id: btn_cancion_5
-            x: 20
-            y: 202
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0xE65100
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_5
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "5"
-
-        #============ CANCION 6 ============
-        - button:
-            id: btn_cancion_6
-            x: 250
-            y: 202
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0x283593
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_6
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "6"
-
-        #============ CANCION 7 ============
-        - button:
-            id: btn_cancion_7
-            x: 20
-            y: 278
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0xAD1457
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_7
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "7"
-
-        #============ CANCION 8 ============
-        - button:
-            id: btn_cancion_8
-            x: 250
-            y: 278
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0x00695C
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_8
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "8"
-
-        #============ CANCION 9 ============
-        - button:
-            id: btn_cancion_9
-            x: 20
-            y: 354
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0x4527A0
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_9
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "9"
-
-        #============ CANCION 10 ============
-        - button:
-            id: btn_cancion_10
-            x: 250
-            y: 354
-            width: 210
-            height: 68
-            hidden: true
-            bg_color: 0x00695C
-            bg_opa: COVER
-            radius: 10
-            widgets:
-              - label:
-                  id: lbl_cancion_10
-                  align: CENTER
-                  text_font: roboto16
-                  width: 190
-                  text: ""
-                  text_align: CENTER
-                  text_color: 0xFFFFFF
-                  long_mode: dot
-            on_click:
-              - homeassistant.action:
-                  action: script.reproducir_cancion_princesas
-                  data:
-                    indice: "10"
-
-        #========== BARRA INFERIOR: pasar pagina y volver ==========
-        - button:
-            x: 20
-            y: 435
-            width: 120
-            height: 45
-            bg_color: 0x455A64
-            bg_opa: COVER
-            radius: 8
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F0731"
-                  text_color: 0xFFFFFF
-            on_click:
-              - homeassistant.action:
-                  action: script.turn_on
-                  data:
-                    entity_id: script.pagina_canciones_anterior
-
-        - button:
-            x: 150
-            y: 435
-            width: 180
-            height: 45
-            bg_color: 0x8A2BE2
-            bg_grad_color: 0xE6E6FA
-            bg_grad_dir: VER
-            bg_opa: COVER
-            radius: 8
-            widgets:
-              - label:
-                  id: lbl_pagina
-                  align: CENTER
-                  text: "1 / 1"
-                  text_color: 0xFFFFFF
-            on_click:
-              - lambda: lv_scr_load(id(page_musica).obj);
-
-        - button:
-            x: 340
-            y: 435
-            width: 120
-            height: 45
-            bg_color: 0x455A64
-            bg_opa: COVER
-            radius: 8
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: light48
-                  text: "\U000F0734"
-                  text_color: 0xFFFFFF
-            on_click:
-              - homeassistant.action:
-                  action: script.turn_on
-                  data:
-                    entity_id: script.pagina_canciones_siguiente
