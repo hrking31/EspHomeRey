@@ -37,6 +37,7 @@ Aplicación web para la visualización y control del sistema IoT en tiempo real.
 
 ## ⚙️ Tecnologías
 
+- YAML  
 - ESP32 / ESP8266  
 - ESPHome  
 - Home Assistant  
